@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/raw/
+data/*.db
+data/*.sqlite
+data/index/
+eval/results/*.tmp
+.pytest_cache/
+.streamlit/secrets.toml

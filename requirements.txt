@@ -1,0 +1,21 @@
+# Core frameworks
+langchain>=1.0
+langchain-core>=1.0
+langgraph>=1.0
+langchain-groq>=1.0
+langchain-mcp-adapters>=0.3
+mcp>=1.20
+
+# RAG
+rank-bm25>=0.2.2
+scikit-learn>=1.5
+sentence-transformers>=3.0   # optional: dense retrieval (hybrid)
+
+# Data / UI
+pandas>=2.2
+python-dotenv>=1.0
+pyyaml>=6.0
+streamlit>=1.40
+
+# Dev
+pytest>=8.0
