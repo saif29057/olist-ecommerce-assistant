@@ -9,3 +9,4 @@ data/index/
 eval/results/*.tmp
 .pytest_cache/
 .streamlit/secrets.toml
+data/models/

@@ -72,3 +72,9 @@ def test_both_route_and_forced_route():
     out = OlistAgent(llm=llm, backend=DirectBackend()).ask(
         "Combien de commandes ont droit au remboursement des frais de port pour retard ?", route="both")
     assert out["policy_hits"] and out["sql_result"]["rows"][0][0] > 0
+
+
+def test_classifier_router_trains_on_demand():
+    from olist_assistant.agent.router import classifier_route
+    d = classifier_route("Combien de commandes ont été passées en 2016 ?")
+    assert d.router == "classifier" and d.route == "sql"

@@ -1,0 +1,623 @@
+{
+  "bm25": {
+    "metrics": {
+      "recall@1": 0.5938,
+      "recall@3": 0.7812,
+      "recall@5": 0.9271,
+      "precision@1": 0.6042,
+      "precision@3": 0.2778,
+      "precision@5": 0.2,
+      "hit@1": 0.6042,
+      "hit@3": 0.7917,
+      "hit@5": 0.9375,
+      "ndcg@1": 0.6042,
+      "ndcg@3": 0.7143,
+      "ndcg@5": 0.7762,
+      "mrr": 0.7342,
+      "latency_ms": 0.14,
+      "name": "bm25"
+    },
+    "failures": [
+      {
+        "question": "Combien de temps ai-je pour changer d'avis après avoir reçu mon colis ?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-SHP-002#6",
+          "POL-SHP-002#2",
+          "POL-SEL-005#2"
+        ]
+      },
+      {
+        "question": "Qui paie les frais pour renvoyer un article reçu cassé ?",
+        "relevant": [
+          "POL-RET-001#5"
+        ],
+        "top3": [
+          "POL-RET-001#7",
+          "POL-SHP-002#3",
+          "POL-RET-001#5"
+        ]
+      },
+      {
+        "question": "J'ai payé par boleto, comment serai-je remboursé ?",
+        "relevant": [
+          "POL-RET-001#6"
+        ],
+        "top3": [
+          "POL-PAY-003#3",
+          "POL-CAN-004#2",
+          "POL-PRV-007#2"
+        ]
+      },
+      {
+        "question": "Comment est calculée la date de livraison prévue affichée au client ?",
+        "relevant": [
+          "POL-SHP-002#1"
+        ],
+        "top3": [
+          "POL-SHP-002#4",
+          "POL-SHP-002#1",
+          "POL-REV-006#1"
+        ]
+      },
+      {
+        "question": "Combien de jours le vendeur a-t-il pour confier le colis au transporteur ?",
+        "relevant": [
+          "POL-SHP-002#2",
+          "POL-SEL-005#2"
+        ],
+        "top3": [
+          "POL-SHP-002#6",
+          "POL-SHP-002#2",
+          "POL-SHP-002#5"
+        ]
+      },
+      {
+        "question": "Quand considère-t-on qu'une commande est arrivée en retard ?",
+        "relevant": [
+          "POL-SHP-002#4"
+        ],
+        "top3": [
+          "POL-SHP-002#2",
+          "POL-SHP-002#6",
+          "POL-SHP-002#5"
+        ]
+      },
+      {
+        "question": "Pourquoi les livraisons vers l'Amazonas sont-elles plus longues ?",
+        "relevant": [
+          "POL-SHP-002#7"
+        ],
+        "top3": [
+          "POL-PAY-003#6",
+          "POL-SHP-002#1",
+          "POL-SHP-002#4"
+        ]
+      },
+      {
+        "question": "Que se passe-t-il si je ne règle pas mon boleto à temps ?",
+        "relevant": [
+          "POL-PAY-003#3",
+          "POL-CAN-004#2"
+        ],
+        "top3": [
+          "POL-PAY-003#5",
+          "POL-PAY-003#2",
+          "POL-CAN-004#3"
+        ]
+      },
+      {
+        "question": "Puis-je annuler ma commande avant son expédition ?",
+        "relevant": [
+          "POL-CAN-004#1"
+        ],
+        "top3": [
+          "POL-SEL-005#2",
+          "POL-CAN-004#2",
+          "POL-SHP-002#2"
+        ]
+      },
+      {
+        "question": "Quel pourcentage la plateforme prélève-t-elle sur les ventes des marchands ?",
+        "relevant": [
+          "POL-SEL-005#1"
+        ],
+        "top3": [
+          "POL-SAC-009#5",
+          "POL-SEL-005#1",
+          "POL-CAN-004#3"
+        ]
+      },
+      {
+        "question": "Quelle amende pour un vendeur qui expédie en retard ?",
+        "relevant": [
+          "POL-SEL-005#4"
+        ],
+        "top3": [
+          "POL-CAN-004#2",
+          "POL-SEL-005#4",
+          "POL-SHP-002#4"
+        ]
+      },
+      {
+        "question": "Quand les vendeurs reçoivent-ils l'argent de leurs ventes ?",
+        "relevant": [
+          "POL-SEL-005#5"
+        ],
+        "top3": [
+          "POL-PRO-008#3",
+          "POL-RET-001#5",
+          "POL-SHP-002#3"
+        ]
+      },
+      {
+        "question": "Combien de temps a-t-on pour laisser une évaluation ?",
+        "relevant": [
+          "POL-REV-006#2"
+        ],
+        "top3": [
+          "POL-SEL-005#2",
+          "POL-CAN-004#1",
+          "POL-CAN-004#3"
+        ]
+      },
+      {
+        "question": "Que fait le service client après une note de 1 étoile ?",
+        "relevant": [
+          "POL-REV-006#4",
+          "POL-SAC-009#2"
+        ],
+        "top3": [
+          "POL-SEL-005#3",
+          "POL-REV-006#4",
+          "POL-SAC-009#2"
+        ]
+      },
+      {
+        "question": "Comment les données des clients sont-elles anonymisées dans le jeu de données ?",
+        "relevant": [
+          "POL-PRV-007#3"
+        ],
+        "top3": [
+          "POL-PRV-007#6",
+          "POL-PAY-003#6",
+          "POL-PRV-007#4"
+        ]
+      },
+      {
+        "question": "Puis-je utiliser deux coupons promo sur la même commande ?",
+        "relevant": [
+          "POL-PRO-008#3"
+        ],
+        "top3": [
+          "POL-RET-001#6",
+          "POL-PRO-008#3",
+          "POL-RET-001#1"
+        ]
+      },
+      {
+        "question": "Puis-je porter plainte auprès du PROCON ?",
+        "relevant": [
+          "POL-SAC-009#5"
+        ],
+        "top3": [
+          "POL-SHP-002#6",
+          "POL-SAC-009#5",
+          "POL-SHP-002#3"
+        ]
+      },
+      {
+        "question": "What is the return window after delivery?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-CAN-004#1",
+          "POL-CAN-004#2",
+          "POL-CAN-004#3"
+        ]
+      },
+      {
+        "question": "How many interest-free installments are allowed on credit card?",
+        "relevant": [
+          "POL-PAY-003#2"
+        ],
+        "top3": [
+          "POL-PAY-003#1",
+          "POL-PAY-003#2",
+          "POL-PAY-003#6"
+        ]
+      }
+    ]
+  },
+  "tfidf": {
+    "metrics": {
+      "recall@1": 0.625,
+      "recall@3": 0.8854,
+      "recall@5": 0.9375,
+      "precision@1": 0.6458,
+      "precision@3": 0.3056,
+      "precision@5": 0.2,
+      "hit@1": 0.6458,
+      "hit@3": 0.9167,
+      "hit@5": 0.9583,
+      "ndcg@1": 0.6458,
+      "ndcg@3": 0.7791,
+      "ndcg@5": 0.8031,
+      "mrr": 0.7698,
+      "latency_ms": 0.52,
+      "name": "tfidf"
+    },
+    "failures": [
+      {
+        "question": "Combien de temps ai-je pour changer d'avis après avoir reçu mon colis ?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-SHP-002#6",
+          "POL-RET-001#3",
+          "POL-REV-006#5"
+        ]
+      },
+      {
+        "question": "Mon aspirateur est tombé en panne après 2 mois, puis-je encore le faire réparer ou échanger ?",
+        "relevant": [
+          "POL-RET-001#3"
+        ],
+        "top3": [
+          "POL-REV-006#5",
+          "POL-RET-001#3",
+          "POL-RET-001#6"
+        ]
+      },
+      {
+        "question": "Puis-je renvoyer un parfum que j'ai ouvert ?",
+        "relevant": [
+          "POL-RET-001#4"
+        ],
+        "top3": [
+          "POL-RET-001#5",
+          "POL-REV-006#1",
+          "POL-RET-001#4"
+        ]
+      },
+      {
+        "question": "J'ai payé par boleto, comment serai-je remboursé ?",
+        "relevant": [
+          "POL-RET-001#6"
+        ],
+        "top3": [
+          "POL-PAY-003#3",
+          "POL-CAN-004#2",
+          "POL-RET-001#6"
+        ]
+      },
+      {
+        "question": "Comment est calculée la date de livraison prévue affichée au client ?",
+        "relevant": [
+          "POL-SHP-002#1"
+        ],
+        "top3": [
+          "POL-SHP-002#3",
+          "POL-SHP-002#1",
+          "POL-REV-006#1"
+        ]
+      },
+      {
+        "question": "Que se passe-t-il si je ne règle pas mon boleto à temps ?",
+        "relevant": [
+          "POL-PAY-003#3",
+          "POL-CAN-004#2"
+        ],
+        "top3": [
+          "POL-PAY-003#5",
+          "POL-PAY-003#3",
+          "POL-PAY-003#2"
+        ]
+      },
+      {
+        "question": "Puis-je annuler ma commande avant son expédition ?",
+        "relevant": [
+          "POL-CAN-004#1"
+        ],
+        "top3": [
+          "POL-CAN-004#2",
+          "POL-SEL-005#4",
+          "POL-CAN-004#1"
+        ]
+      },
+      {
+        "question": "Quel pourcentage la plateforme prélève-t-elle sur les ventes des marchands ?",
+        "relevant": [
+          "POL-SEL-005#1"
+        ],
+        "top3": [
+          "POL-SAC-009#5",
+          "POL-SEL-005#1",
+          "POL-RET-001#3"
+        ]
+      },
+      {
+        "question": "Quelle amende pour un vendeur qui expédie en retard ?",
+        "relevant": [
+          "POL-SEL-005#4"
+        ],
+        "top3": [
+          "POL-RET-001#1",
+          "POL-SHP-002#2",
+          "POL-SEL-005#4"
+        ]
+      },
+      {
+        "question": "Quand les vendeurs reçoivent-ils l'argent de leurs ventes ?",
+        "relevant": [
+          "POL-SEL-005#5"
+        ],
+        "top3": [
+          "POL-CAN-004#3",
+          "POL-SEL-005#5",
+          "POL-SEL-005#4"
+        ]
+      },
+      {
+        "question": "Combien de temps a-t-on pour laisser une évaluation ?",
+        "relevant": [
+          "POL-REV-006#2"
+        ],
+        "top3": [
+          "POL-SEL-005#2",
+          "POL-RET-001#3",
+          "POL-SEL-005#3"
+        ]
+      },
+      {
+        "question": "Que fait le service client après une note de 1 étoile ?",
+        "relevant": [
+          "POL-REV-006#4",
+          "POL-SAC-009#2"
+        ],
+        "top3": [
+          "POL-SAC-009#1",
+          "POL-SAC-009#5",
+          "POL-SAC-009#3"
+        ]
+      },
+      {
+        "question": "Comment les données des clients sont-elles anonymisées dans le jeu de données ?",
+        "relevant": [
+          "POL-PRV-007#3"
+        ],
+        "top3": [
+          "POL-PRV-007#6",
+          "POL-PRV-007#4",
+          "POL-PRV-007#3"
+        ]
+      },
+      {
+        "question": "Puis-je utiliser deux coupons promo sur la même commande ?",
+        "relevant": [
+          "POL-PRO-008#3"
+        ],
+        "top3": [
+          "POL-PRO-008#4",
+          "POL-PRO-008#3",
+          "POL-PRO-008#2"
+        ]
+      },
+      {
+        "question": "Quels sont les horaires du SAC ?",
+        "relevant": [
+          "POL-SAC-009#1"
+        ],
+        "top3": [
+          "POL-REV-006#3",
+          "POL-PAY-003#4",
+          "POL-RET-001#5"
+        ]
+      },
+      {
+        "question": "Puis-je porter plainte auprès du PROCON ?",
+        "relevant": [
+          "POL-SAC-009#5"
+        ],
+        "top3": [
+          "POL-SHP-002#6",
+          "POL-SAC-009#5",
+          "POL-SHP-002#2"
+        ]
+      },
+      {
+        "question": "What is the return window after delivery?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-SHP-002#4",
+          "POL-SHP-002#1",
+          "POL-RET-001#2"
+        ]
+      }
+    ]
+  },
+  "hybrid_lexical": {
+    "metrics": {
+      "recall@1": 0.6979,
+      "recall@3": 0.8854,
+      "recall@5": 0.9479,
+      "precision@1": 0.7083,
+      "precision@3": 0.3125,
+      "precision@5": 0.2042,
+      "hit@1": 0.7083,
+      "hit@3": 0.9167,
+      "hit@5": 0.9583,
+      "ndcg@1": 0.7083,
+      "ndcg@3": 0.8157,
+      "ndcg@5": 0.8417,
+      "mrr": 0.8127,
+      "latency_ms": 0.62,
+      "name": "hybrid(bm25+tfidf)"
+    },
+    "failures": [
+      {
+        "question": "Combien de temps ai-je pour changer d'avis après avoir reçu mon colis ?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-SHP-002#6",
+          "POL-SHP-002#2",
+          "POL-REV-006#5"
+        ]
+      },
+      {
+        "question": "Qui paie les frais pour renvoyer un article reçu cassé ?",
+        "relevant": [
+          "POL-RET-001#5"
+        ],
+        "top3": [
+          "POL-RET-001#7",
+          "POL-RET-001#5",
+          "POL-SHP-002#3"
+        ]
+      },
+      {
+        "question": "J'ai payé par boleto, comment serai-je remboursé ?",
+        "relevant": [
+          "POL-RET-001#6"
+        ],
+        "top3": [
+          "POL-PAY-003#3",
+          "POL-CAN-004#2",
+          "POL-RET-001#6"
+        ]
+      },
+      {
+        "question": "Combien de jours le vendeur a-t-il pour confier le colis au transporteur ?",
+        "relevant": [
+          "POL-SHP-002#2",
+          "POL-SEL-005#2"
+        ],
+        "top3": [
+          "POL-SHP-002#6",
+          "POL-SHP-002#2",
+          "POL-SHP-002#5"
+        ]
+      },
+      {
+        "question": "Quand considère-t-on qu'une commande est arrivée en retard ?",
+        "relevant": [
+          "POL-SHP-002#4"
+        ],
+        "top3": [
+          "POL-SHP-002#2",
+          "POL-SHP-002#4",
+          "POL-SHP-002#6"
+        ]
+      },
+      {
+        "question": "Que se passe-t-il si je ne règle pas mon boleto à temps ?",
+        "relevant": [
+          "POL-PAY-003#3",
+          "POL-CAN-004#2"
+        ],
+        "top3": [
+          "POL-PAY-003#5",
+          "POL-PAY-003#2",
+          "POL-PAY-003#3"
+        ]
+      },
+      {
+        "question": "Puis-je annuler ma commande avant son expédition ?",
+        "relevant": [
+          "POL-CAN-004#1"
+        ],
+        "top3": [
+          "POL-CAN-004#2",
+          "POL-SEL-005#2",
+          "POL-CAN-004#1"
+        ]
+      },
+      {
+        "question": "Quel pourcentage la plateforme prélève-t-elle sur les ventes des marchands ?",
+        "relevant": [
+          "POL-SEL-005#1"
+        ],
+        "top3": [
+          "POL-SAC-009#5",
+          "POL-SEL-005#1",
+          "POL-PRV-007#1"
+        ]
+      },
+      {
+        "question": "Quelle amende pour un vendeur qui expédie en retard ?",
+        "relevant": [
+          "POL-SEL-005#4"
+        ],
+        "top3": [
+          "POL-CAN-004#2",
+          "POL-SEL-005#4",
+          "POL-SHP-002#2"
+        ]
+      },
+      {
+        "question": "Combien de temps a-t-on pour laisser une évaluation ?",
+        "relevant": [
+          "POL-REV-006#2"
+        ],
+        "top3": [
+          "POL-SEL-005#2",
+          "POL-CAN-004#3",
+          "POL-SAC-009#3"
+        ]
+      },
+      {
+        "question": "Que fait le service client après une note de 1 étoile ?",
+        "relevant": [
+          "POL-REV-006#4",
+          "POL-SAC-009#2"
+        ],
+        "top3": [
+          "POL-SAC-009#1",
+          "POL-REV-006#4",
+          "POL-SEL-005#3"
+        ]
+      },
+      {
+        "question": "Comment les données des clients sont-elles anonymisées dans le jeu de données ?",
+        "relevant": [
+          "POL-PRV-007#3"
+        ],
+        "top3": [
+          "POL-PRV-007#6",
+          "POL-PRV-007#4",
+          "POL-PRV-007#2"
+        ]
+      },
+      {
+        "question": "Puis-je porter plainte auprès du PROCON ?",
+        "relevant": [
+          "POL-SAC-009#5"
+        ],
+        "top3": [
+          "POL-SHP-002#6",
+          "POL-SAC-009#5",
+          "POL-SHP-002#3"
+        ]
+      },
+      {
+        "question": "What is the return window after delivery?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-CAN-004#1",
+          "POL-CAN-004#4",
+          "POL-REV-006#4"
+        ]
+      }
+    ]
+  }
+}

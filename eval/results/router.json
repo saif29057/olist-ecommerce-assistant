@@ -1,0 +1,318 @@
+{
+  "keyword": {
+    "accuracy": 0.5699,
+    "macro_f1": 0.6431,
+    "latency_ms": 0.02,
+    "confusion": {
+      "sql": {
+        "sql": 29,
+        "docs": 0,
+        "both": 2,
+        "general": 0
+      },
+      "docs": {
+        "sql": 33,
+        "docs": 12,
+        "both": 3,
+        "general": 0
+      },
+      "both": {
+        "sql": 0,
+        "docs": 0,
+        "both": 8,
+        "general": 0
+      },
+      "general": {
+        "sql": 2,
+        "docs": 0,
+        "both": 0,
+        "general": 4
+      }
+    },
+    "errors": [
+      {
+        "q": "Combien de temps ai-je pour changer d'avis après avoir reçu mon colis ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Qui paie les frais pour renvoyer un article reçu cassé ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Comment est calculée la date de livraison prévue affichée au client ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Combien de jours le vendeur a-t-il pour confier le colis au transporteur ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "À partir de quel montant la livraison est-elle gratuite ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quand considère-t-on qu'une commande est arrivée en retard ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Au bout de combien de temps un colis non reçu est-il déclaré perdu ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Pourquoi les livraisons vers l'Amazonas sont-elles plus longues ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quels moyens de paiement sont acceptés sur la plateforme ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "En combien de fois sans frais puis-je payer avec ma carte ?",
+        "gold": "docs",
+        "pred": "both"
+      },
+      {
+        "q": "Quel est le taux d'intérêt pour un paiement en 18 mensualités ?",
+        "gold": "docs",
+        "pred": "both"
+      },
+      {
+        "q": "Pourquoi ma commande est-elle bloquée en attente de validation du paiement ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Est-ce que la marketplace conserve mon numéro de carte bancaire ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Dans quels cas une commande est-elle annulée automatiquement ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Que reçoit le client quand le produit n'est plus en stock ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quelles sont les étapes du cycle de vie d'une commande ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quel pourcentage la plateforme prélève-t-elle sur les ventes des marchands ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quel taux d'expédition à l'heure est exigé des vendeurs ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Que risque un vendeur dont la note moyenne passe sous 3 ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quelle amende pour un vendeur qui expédie en retard ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quand les vendeurs reçoivent-ils l'argent de leurs ventes ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quand le questionnaire de satisfaction est-il envoyé ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Combien de temps a-t-on pour laisser une évaluation ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quels commentaires sont refusés par la modération ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Que fait le service client après une note de 1 étoile ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Un vendeur peut-il offrir une réduction contre un bon avis ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Comment les données des clients sont-elles anonymisées dans le jeu de données ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Combien de temps les données de commande sont-elles conservées ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Comment demander la suppression de mes données personnelles ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "L'assistant IA peut-il modifier la base de données ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Combien de temps un bon de courtoisie reste-t-il valable ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Les délais de livraison changent-ils pendant la Black Friday ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quels sont les horaires du SAC ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Que se passe-t-il si le vendeur et moi ne sommes pas d'accord sur un litige ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "What is the return window after delivery?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "How many interest-free installments are allowed on credit card?",
+        "gold": "docs",
+        "pred": "both"
+      },
+      {
+        "q": "Quel est le délai moyen de livraison en jours (de l'achat à la livraison) pour les commandes livrées ?",
+        "gold": "sql",
+        "pred": "both"
+      },
+      {
+        "q": "Combien de commandes ont été payées avec un bon d'achat (voucher) ?",
+        "gold": "sql",
+        "pred": "both"
+      },
+      {
+        "q": "Peux-tu me donner une recette de crêpes ?",
+        "gold": "general",
+        "pred": "sql"
+      },
+      {
+        "q": "Que peux-tu faire pour moi ?",
+        "gold": "general",
+        "pred": "sql"
+      }
+    ]
+  },
+  "classifier": {
+    "accuracy": 0.8925,
+    "macro_f1": 0.8599,
+    "latency_ms": 6.66,
+    "confusion": {
+      "sql": {
+        "sql": 27,
+        "docs": 0,
+        "both": 4,
+        "general": 0
+      },
+      "docs": {
+        "sql": 2,
+        "docs": 43,
+        "both": 3,
+        "general": 0
+      },
+      "both": {
+        "sql": 0,
+        "docs": 0,
+        "both": 8,
+        "general": 0
+      },
+      "general": {
+        "sql": 0,
+        "docs": 1,
+        "both": 0,
+        "general": 5
+      }
+    },
+    "errors": [
+      {
+        "q": "Combien de jours le vendeur a-t-il pour confier le colis au transporteur ?",
+        "gold": "docs",
+        "pred": "both"
+      },
+      {
+        "q": "À partir de quel montant la livraison est-elle gratuite ?",
+        "gold": "docs",
+        "pred": "both"
+      },
+      {
+        "q": "Quel pourcentage la plateforme prélève-t-elle sur les ventes des marchands ?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Quel taux d'expédition à l'heure est exigé des vendeurs ?",
+        "gold": "docs",
+        "pred": "both"
+      },
+      {
+        "q": "How many interest-free installments are allowed on credit card?",
+        "gold": "docs",
+        "pred": "sql"
+      },
+      {
+        "q": "Combien de commandes y a-t-il au total ?",
+        "gold": "sql",
+        "pred": "both"
+      },
+      {
+        "q": "Combien de vendeurs sont basés dans l'État de São Paulo (SP) ?",
+        "gold": "sql",
+        "pred": "both"
+      },
+      {
+        "q": "Combien de commandes ont été annulées ?",
+        "gold": "sql",
+        "pred": "both"
+      },
+      {
+        "q": "Combien de paiements par carte de crédit ont plus de 10 mensualités ?",
+        "gold": "sql",
+        "pred": "both"
+      },
+      {
+        "q": "Hi there",
+        "gold": "general",
+        "pred": "docs"
+      }
+    ]
+  }
+}

@@ -54,9 +54,29 @@ def train_classifier(questions: list[str], labels: list[str]):
         ("word", TfidfVectorizer(preprocessor=normalize, ngram_range=(1, 2), sublinear_tf=True)),
         ("char", TfidfVectorizer(preprocessor=normalize, analyzer="char_wb", ngram_range=(2, 5), sublinear_tf=True)),
     ])
-    clf = make_pipeline(features, LogisticRegression(C=10, max_iter=2000, class_weight="balanced"))
-    clf.fit(questions, labels)
+    import warnings
+
+    with warnings.catch_warnings():  # `C` is deprecated in scikit-learn >= 1.10 but kept for older versions
+        warnings.simplefilter("ignore", FutureWarning)
+        clf = make_pipeline(features, LogisticRegression(C=10, max_iter=2000, class_weight="balanced"))
+        clf.fit(questions, labels)
     return clf
+
+
+def ensure_classifier(path: Path = CLASSIFIER_PATH) -> Path:
+    """Train the classifier from eval/datasets/router_train.jsonl if it is not on disk."""
+    if path.exists():
+        return path
+    import joblib
+
+    from olist_assistant.evaluation import load_jsonl
+
+    data = load_jsonl(ROOT_DIR / "eval" / "datasets" / "router_train.jsonl")
+    clf = train_classifier([d["question"] for d in data], [d["route"] for d in data])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(clf, path)
+    log.info("router classifier trained on %d questions -> %s", len(data), path)
+    return path
 
 
 @lru_cache(maxsize=1)
@@ -68,8 +88,11 @@ def _load_classifier(path: str = str(CLASSIFIER_PATH)):
 
 def classifier_route(question: str, path: Path = CLASSIFIER_PATH) -> RouteDecision:
     if not path.exists():
-        log.warning("router classifier not trained (%s); using keywords", path)
-        return keyword_route(question)
+        try:
+            ensure_classifier(path)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("router classifier unavailable (%s); using keywords", exc)
+            return keyword_route(question)
     clf = _load_classifier(str(path))
     proba = clf.predict_proba([question])[0]
     best = int(proba.argmax())
@@ -104,7 +127,7 @@ def llm_route(question: str, llm=None, history: str = "") -> RouteDecision:
         log.warning("router: unparseable LLM output %r", out)
     except Exception as exc:  # noqa: BLE001
         log.warning("router LLM failed (%s); falling back", exc)
-    return keyword_route(question)
+    return classifier_route(question)  # itself falls back to keywords if not trained
 
 
 def settings_llm():
