@@ -1,0 +1,35 @@
+from olist_assistant.rag.ingest import list_policies, load_policy_chunks
+from olist_assistant.rag.retriever import format_hits, get_retriever, search_policies, tokenize
+
+
+def test_all_chunks_have_citation_metadata():
+    chunks = load_policy_chunks()
+    assert len(chunks) > 30
+    for c in chunks:
+        for key in ("doc_id", "title", "category", "version", "effective_date", "section", "citation", "chunk_id"):
+            assert c.metadata.get(key), (c.id, key)
+    assert len({c.metadata["chunk_id"] for c in chunks}) == len(chunks)
+
+
+def test_nine_policies():
+    assert len(list_policies()) == 9
+
+
+def test_tokenize_strips_accents_and_stopwords():
+    assert tokenize("Les délais de livraison") == ["delai", "livraison"]
+
+
+def test_bm25_finds_installments_policy():
+    hits = get_retriever("bm25").search("paiement en plusieurs mensualités sans intérêts", k=3)
+    assert hits[0].citation == "POL-PAY-003 §2"
+
+
+def test_category_filter():
+    hits = search_policies("remboursement", k=5, category="paiement", retriever="bm25")
+    assert hits and all(h.doc.metadata["category"] == "paiement" for h in hits)
+
+
+def test_hybrid_lexical_and_format():
+    hits = get_retriever("hybrid_lexical").search("compensation retard livraison", k=3)
+    assert hits[0].doc_id == "POL-SHP-002"
+    assert "[POL-SHP-002 §" in format_hits(hits)
