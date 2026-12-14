@@ -235,7 +235,7 @@
   "classifier": {
     "accuracy": 0.8925,
     "macro_f1": 0.8599,
-    "latency_ms": 6.66,
+    "latency_ms": 7.6,
     "confusion": {
       "sql": {
         "sql": 27,

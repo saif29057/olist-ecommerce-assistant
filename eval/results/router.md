@@ -3,7 +3,7 @@
 | router | accuracy | macro-F1 | latency (ms) |
 |---|---|---|---|
 | keyword | 0.570 | 0.643 | 0.0 |
-| classifier | 0.892 | 0.860 | 6.7 |
+| classifier | 0.892 | 0.860 | 7.6 |
 
 **Confusion matrix — keyword** (rows = gold, cols = predicted)
 
