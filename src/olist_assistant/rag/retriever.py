@@ -6,6 +6,7 @@ so they can be benchmarked against each other (see ``eval/run_retrieval_eval.py`
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -17,6 +18,8 @@ from langchain_core.documents import Document
 
 from olist_assistant.config import ROOT_DIR, settings
 from olist_assistant.rag.ingest import load_policy_chunks
+
+log = logging.getLogger(__name__)  # never print(): stdout is the MCP stdio channel
 
 # --------------------------------------------------------------------------- text utils
 _STOPWORDS = set(
@@ -207,7 +210,7 @@ def _dense_or_none(docs):
     try:
         return DenseRetriever(docs)
     except Exception as exc:  # noqa: BLE001 - model download may fail offline
-        print(f"[retriever] dense model unavailable ({type(exc).__name__}); falling back to lexical only")
+        log.warning("dense model unavailable (%s); falling back to lexical only", type(exc).__name__)
         return None
 
 
