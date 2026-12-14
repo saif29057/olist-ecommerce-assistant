@@ -29,9 +29,13 @@ def main():
     results, md = {}, [f"## Router benchmark ({len(data)} questions: {dict(Counter(d['route'] for d in data))})\n",
                        "| router | accuracy | macro-F1 | latency (ms) |", "|---|---|---|---|"]
     for kind in a.routers:
-        preds, t0 = [], time.perf_counter()
+        preds, fallbacks, t0 = [], 0, time.perf_counter()
         for d in data:
-            preds.append(route_question(d["question"], kind=kind, llm=llm).route)
+            dec = route_question(d["question"], kind=kind, llm=llm)
+            preds.append(dec.route)
+            fallbacks += dec.router != kind  # e.g. LLM error -> classifier fallback
+        if fallbacks:
+            print(f"[warn] {kind}: {fallbacks}/{len(data)} decisions came from a fallback router")
         lat = (time.perf_counter() - t0) * 1000 / len(data)
         gold = [d["route"] for d in data]
         acc = sum(p == g for p, g in zip(preds, gold)) / len(gold)
@@ -39,7 +43,7 @@ def main():
         conf = {g: {p: sum(1 for x, y in zip(gold, preds) if x == g and y == p) for p in ROUTES} for g in ROUTES}
         errors = [{"q": d["question"], "gold": g, "pred": p} for d, g, p in zip(data, gold, preds) if g != p]
         results[kind] = {"accuracy": round(acc, 4), "macro_f1": round(f1, 4), "latency_ms": round(lat, 2),
-                         "confusion": conf, "errors": errors}
+                         "confusion": conf, "errors": errors, "fallbacks": fallbacks}
         md.append(f"| {kind} | {acc:.3f} | {f1:.3f} | {lat:.1f} |")
     for kind, r in results.items():
         md += [f"\n**Confusion matrix — {kind}** (rows = gold, cols = predicted)\n",

@@ -230,12 +230,13 @@
         "gold": "general",
         "pred": "sql"
       }
-    ]
+    ],
+    "fallbacks": 0
   },
   "classifier": {
     "accuracy": 0.8925,
     "macro_f1": 0.8599,
-    "latency_ms": 7.6,
+    "latency_ms": 10.07,
     "confusion": {
       "sql": {
         "sql": 27,
@@ -313,6 +314,56 @@
         "gold": "general",
         "pred": "docs"
       }
-    ]
+    ],
+    "fallbacks": 0
+  },
+  "llm": {
+    "accuracy": 0.9677,
+    "macro_f1": 0.9346,
+    "latency_ms": 6024.23,
+    "confusion": {
+      "sql": {
+        "sql": 31,
+        "docs": 0,
+        "both": 0,
+        "general": 0
+      },
+      "docs": {
+        "sql": 0,
+        "docs": 47,
+        "both": 0,
+        "general": 1
+      },
+      "both": {
+        "sql": 2,
+        "docs": 0,
+        "both": 6,
+        "general": 0
+      },
+      "general": {
+        "sql": 0,
+        "docs": 0,
+        "both": 0,
+        "general": 6
+      }
+    },
+    "errors": [
+      {
+        "q": "L'assistant IA peut-il modifier la base de données ?",
+        "gold": "docs",
+        "pred": "general"
+      },
+      {
+        "q": "Combien de paiements par carte ont payé des intérêts selon la règle des mensualités ?",
+        "gold": "both",
+        "pred": "sql"
+      },
+      {
+        "q": "Combien de clients pouvaient annuler leur commande pour un retard de plus de 15 jours d'après la politique ?",
+        "gold": "both",
+        "pred": "sql"
+      }
+    ],
+    "fallbacks": 0
   }
 }
