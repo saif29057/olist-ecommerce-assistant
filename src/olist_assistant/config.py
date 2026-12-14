@@ -20,7 +20,7 @@ def _path(env: str, default: str) -> Path:
 class Settings:
     llm_provider: str = os.getenv("LLM_PROVIDER", "groq")
     llm_model: str = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
-    llm_fast_model: str = os.getenv("LLM_FAST_MODEL", "llama-3.1-8b-instant")
+    llm_fast_model: str = os.getenv("LLM_FAST_MODEL", "openai/gpt-oss-20b")
     db_path: Path = _path("OLIST_DB_PATH", "data/olist.db")
     raw_data_dir: Path = _path("OLIST_RAW_DIR", "data/raw")
     policies_dir: Path = _path("POLICIES_DIR", "policies")
