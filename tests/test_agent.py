@@ -41,6 +41,8 @@ def test_check_citations():
              "effective_date": "d", "source": "x", "text": "..."}]
     ok, bad = check_citations("Oui [POL-SHP-002 §5] mais [POL-RET-001 §9].", hits)
     assert [c["citation"] for c in ok] == ["POL-SHP-002 §5"] and bad == ["POL-RET-001 §9"]
+    ok, _ = check_citations("Oui [POL\u2011SHP\u2011002 §5].", hits)  # non-breaking hyphens
+    assert ok and ok[0]["citation"] == "POL-SHP-002 §5"
 
 
 def test_docs_route_end_to_end():

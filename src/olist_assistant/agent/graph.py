@@ -244,6 +244,8 @@ def build_context(state: AgentState) -> str:
 
 def check_citations(answer: str, hits: list[dict]) -> tuple[list[dict], list[str]]:
     """Return the citations used in the answer that match retrieved passages, plus invalid ones."""
+    # LLMs sometimes emit typographic hyphens (U+2010-U+2014) or non-breaking spaces
+    answer = re.sub("[\u2010\u2011\u2012\u2013\u2014\u2212]", "-", answer).replace("\u00a0", " ").replace("\u202f", " ")
     by_key = {h["citation"].replace(" ", ""): h for h in hits}
     valid: dict[str, dict] = {}
     invalid: list[str] = []
