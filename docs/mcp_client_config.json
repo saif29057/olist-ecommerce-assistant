@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "olist-assistant": {
+      "command": "python",
+      "args": ["-m", "olist_assistant.mcp_server"],
+      "env": { "PYTHONPATH": "/ABSOLUTE/PATH/TO/olist-assistant/src" },
+      "cwd": "/ABSOLUTE/PATH/TO/olist-assistant"
+    }
+  }
+}
