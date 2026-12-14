@@ -16,7 +16,8 @@ def test_nine_policies():
 
 
 def test_tokenize_strips_accents_and_stopwords():
-    assert tokenize("Les délais de livraison") == ["delai", "livraison"]
+    assert tokenize("Les délais de livraison") == ["del", "livraison"]
+    assert tokenize("rétracter")[0] == tokenize("rétractation")[0]
 
 
 def test_bm25_finds_installments_policy():

@@ -8,6 +8,7 @@ mcp>=1.20
 
 # RAG
 rank-bm25>=0.2.2
+snowballstemmer>=2.2
 scikit-learn>=1.5
 sentence-transformers>=3.0   # optional: dense retrieval (hybrid)
 

@@ -36,12 +36,17 @@ def normalize(text: str) -> str:
     return "".join(c for c in text if not unicodedata.combining(c))
 
 
+@lru_cache(maxsize=1)
+def _stemmer():
+    import snowballstemmer
+
+    return snowballstemmer.stemmer("french")
+
+
+@lru_cache(maxsize=20_000)
 def _stem(tok: str) -> str:
-    # Very light French/English suffix stripping (plural forms mostly).
-    for suf in ("ements", "ement", "ations", "ation", "ees", "ee", "es", "s", "x"):
-        if len(tok) > len(suf) + 3 and tok.endswith(suf):
-            return tok[: -len(suf)]
-    return tok
+    # Snowball French stemmer: "rétracter" / "rétractation" -> "retract"
+    return _stemmer().stemWord(tok)
 
 
 def tokenize(text: str) -> list[str]:
