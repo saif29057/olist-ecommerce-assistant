@@ -1,0 +1,48 @@
+{"question": "Combien de temps ai-je pour changer d'avis après avoir reçu mon colis ?", "relevant": ["POL-RET-001#2"], "keywords": ["7 jours"]}
+{"question": "Mon aspirateur est tombé en panne après 2 mois, puis-je encore le faire réparer ou échanger ?", "relevant": ["POL-RET-001#3"], "keywords": ["90 jours"]}
+{"question": "Puis-je renvoyer un parfum que j'ai ouvert ?", "relevant": ["POL-RET-001#4"], "keywords": ["hygiène"]}
+{"question": "Qui paie les frais pour renvoyer un article reçu cassé ?", "relevant": ["POL-RET-001#5"], "keywords": ["vendeur"]}
+{"question": "J'ai payé par boleto, comment serai-je remboursé ?", "relevant": ["POL-RET-001#6"], "keywords": ["virement", "10 jours"]}
+{"question": "Si je renvoie seulement un article sur trois, les frais de livraison sont-ils remboursés ?", "relevant": ["POL-RET-001#7"], "keywords": ["freight_value"]}
+{"question": "Comment est calculée la date de livraison prévue affichée au client ?", "relevant": ["POL-SHP-002#1"], "keywords": ["distance"]}
+{"question": "Combien de jours le vendeur a-t-il pour confier le colis au transporteur ?", "relevant": ["POL-SHP-002#2", "POL-SEL-005#2"], "keywords": ["2 jours ouvrés"]}
+{"question": "À partir de quel montant la livraison est-elle gratuite ?", "relevant": ["POL-SHP-002#3"], "keywords": ["199"]}
+{"question": "Quand considère-t-on qu'une commande est arrivée en retard ?", "relevant": ["POL-SHP-002#4"], "keywords": ["order_estimated_delivery_date"]}
+{"question": "Ma commande a 10 jours de retard, ai-je droit à un dédommagement ?", "relevant": ["POL-SHP-002#5"], "keywords": ["frais de port"]}
+{"question": "Au bout de combien de temps un colis non reçu est-il déclaré perdu ?", "relevant": ["POL-SHP-002#6"], "keywords": ["30 jours"]}
+{"question": "Pourquoi les livraisons vers l'Amazonas sont-elles plus longues ?", "relevant": ["POL-SHP-002#7"], "keywords": ["Nord"]}
+{"question": "Quels moyens de paiement sont acceptés sur la plateforme ?", "relevant": ["POL-PAY-003#1"], "keywords": ["boleto", "carte de crédit"]}
+{"question": "En combien de fois sans frais puis-je payer avec ma carte ?", "relevant": ["POL-PAY-003#2"], "keywords": ["10"]}
+{"question": "Quel est le taux d'intérêt pour un paiement en 18 mensualités ?", "relevant": ["POL-PAY-003#2"], "keywords": ["1,99"]}
+{"question": "Que se passe-t-il si je ne règle pas mon boleto à temps ?", "relevant": ["POL-PAY-003#3", "POL-CAN-004#2"], "keywords": ["annul"]}
+{"question": "Pourquoi ma commande est-elle bloquée en attente de validation du paiement ?", "relevant": ["POL-PAY-003#4"], "keywords": ["48 heures"]}
+{"question": "Est-ce que la marketplace conserve mon numéro de carte bancaire ?", "relevant": ["POL-PAY-003#6", "POL-PRV-007#2"], "keywords": ["PCI"]}
+{"question": "Puis-je annuler ma commande avant son expédition ?", "relevant": ["POL-CAN-004#1"], "keywords": ["48 heures"]}
+{"question": "Dans quels cas une commande est-elle annulée automatiquement ?", "relevant": ["POL-CAN-004#2"], "keywords": ["boleto"]}
+{"question": "Que reçoit le client quand le produit n'est plus en stock ?", "relevant": ["POL-CAN-004#3"], "keywords": ["20"]}
+{"question": "Quelles sont les étapes du cycle de vie d'une commande ?", "relevant": ["POL-CAN-004#4"], "keywords": ["shipped"]}
+{"question": "Quel pourcentage la plateforme prélève-t-elle sur les ventes des marchands ?", "relevant": ["POL-SEL-005#1"], "keywords": ["16"]}
+{"question": "Quel taux d'expédition à l'heure est exigé des vendeurs ?", "relevant": ["POL-SEL-005#2"], "keywords": ["95"]}
+{"question": "Que risque un vendeur dont la note moyenne passe sous 3 ?", "relevant": ["POL-SEL-005#3"], "keywords": ["suspension"]}
+{"question": "Quelle amende pour un vendeur qui expédie en retard ?", "relevant": ["POL-SEL-005#4"], "keywords": ["2 %"]}
+{"question": "Quand les vendeurs reçoivent-ils l'argent de leurs ventes ?", "relevant": ["POL-SEL-005#5"], "keywords": ["30 jours"]}
+{"question": "Quand le questionnaire de satisfaction est-il envoyé ?", "relevant": ["POL-REV-006#1"], "keywords": ["livraison"]}
+{"question": "Combien de temps a-t-on pour laisser une évaluation ?", "relevant": ["POL-REV-006#2"], "keywords": ["30 jours"]}
+{"question": "Quels commentaires sont refusés par la modération ?", "relevant": ["POL-REV-006#3"], "keywords": ["injurieux"]}
+{"question": "Que fait le service client après une note de 1 étoile ?", "relevant": ["POL-REV-006#4", "POL-SAC-009#2"], "keywords": ["48 heures"]}
+{"question": "Un vendeur peut-il offrir une réduction contre un bon avis ?", "relevant": ["POL-REV-006#5"], "keywords": ["interdit"]}
+{"question": "Comment les données des clients sont-elles anonymisées dans le jeu de données ?", "relevant": ["POL-PRV-007#3"], "keywords": ["hach"]}
+{"question": "Combien de temps les données de commande sont-elles conservées ?", "relevant": ["POL-PRV-007#4"], "keywords": ["5 ans"]}
+{"question": "Comment demander la suppression de mes données personnelles ?", "relevant": ["POL-PRV-007#5"], "keywords": ["15 jours"]}
+{"question": "L'assistant IA peut-il modifier la base de données ?", "relevant": ["POL-PRV-007#6"], "keywords": ["lecture seule"]}
+{"question": "Combien de temps un bon de courtoisie reste-t-il valable ?", "relevant": ["POL-PRO-008#2"], "keywords": ["6 mois"]}
+{"question": "Puis-je utiliser deux coupons promo sur la même commande ?", "relevant": ["POL-PRO-008#3"], "keywords": ["un coupon"]}
+{"question": "Quel est le panier minimum pour utiliser un coupon ?", "relevant": ["POL-PRO-008#4"], "keywords": ["50"]}
+{"question": "Les délais de livraison changent-ils pendant la Black Friday ?", "relevant": ["POL-PRO-008#5"], "keywords": ["3 jours"]}
+{"question": "Quels sont les horaires du SAC ?", "relevant": ["POL-SAC-009#1"], "keywords": ["8 h"]}
+{"question": "Que se passe-t-il si le vendeur et moi ne sommes pas d'accord sur un litige ?", "relevant": ["POL-SAC-009#3"], "keywords": ["médiateur"]}
+{"question": "Le vendeur ne répond pas à ma réclamation, qui me rembourse ?", "relevant": ["POL-SAC-009#4"], "keywords": ["marketplace"]}
+{"question": "Puis-je porter plainte auprès du PROCON ?", "relevant": ["POL-SAC-009#5"], "keywords": ["PROCON"]}
+{"question": "What is the return window after delivery?", "relevant": ["POL-RET-001#2"], "keywords": ["7"]}
+{"question": "How many interest-free installments are allowed on credit card?", "relevant": ["POL-PAY-003#2"], "keywords": ["10"]}
+{"question": "What commission does the marketplace charge sellers?", "relevant": ["POL-SEL-005#1"], "keywords": ["16"]}

@@ -1,0 +1,93 @@
+{"question": "Combien de temps ai-je pour changer d'avis après avoir reçu mon colis ?", "route": "docs"}
+{"question": "Mon aspirateur est tombé en panne après 2 mois, puis-je encore le faire réparer ou échanger ?", "route": "docs"}
+{"question": "Puis-je renvoyer un parfum que j'ai ouvert ?", "route": "docs"}
+{"question": "Qui paie les frais pour renvoyer un article reçu cassé ?", "route": "docs"}
+{"question": "J'ai payé par boleto, comment serai-je remboursé ?", "route": "docs"}
+{"question": "Si je renvoie seulement un article sur trois, les frais de livraison sont-ils remboursés ?", "route": "docs"}
+{"question": "Comment est calculée la date de livraison prévue affichée au client ?", "route": "docs"}
+{"question": "Combien de jours le vendeur a-t-il pour confier le colis au transporteur ?", "route": "docs"}
+{"question": "À partir de quel montant la livraison est-elle gratuite ?", "route": "docs"}
+{"question": "Quand considère-t-on qu'une commande est arrivée en retard ?", "route": "docs"}
+{"question": "Ma commande a 10 jours de retard, ai-je droit à un dédommagement ?", "route": "docs"}
+{"question": "Au bout de combien de temps un colis non reçu est-il déclaré perdu ?", "route": "docs"}
+{"question": "Pourquoi les livraisons vers l'Amazonas sont-elles plus longues ?", "route": "docs"}
+{"question": "Quels moyens de paiement sont acceptés sur la plateforme ?", "route": "docs"}
+{"question": "En combien de fois sans frais puis-je payer avec ma carte ?", "route": "docs"}
+{"question": "Quel est le taux d'intérêt pour un paiement en 18 mensualités ?", "route": "docs"}
+{"question": "Que se passe-t-il si je ne règle pas mon boleto à temps ?", "route": "docs"}
+{"question": "Pourquoi ma commande est-elle bloquée en attente de validation du paiement ?", "route": "docs"}
+{"question": "Est-ce que la marketplace conserve mon numéro de carte bancaire ?", "route": "docs"}
+{"question": "Puis-je annuler ma commande avant son expédition ?", "route": "docs"}
+{"question": "Dans quels cas une commande est-elle annulée automatiquement ?", "route": "docs"}
+{"question": "Que reçoit le client quand le produit n'est plus en stock ?", "route": "docs"}
+{"question": "Quelles sont les étapes du cycle de vie d'une commande ?", "route": "docs"}
+{"question": "Quel pourcentage la plateforme prélève-t-elle sur les ventes des marchands ?", "route": "docs"}
+{"question": "Quel taux d'expédition à l'heure est exigé des vendeurs ?", "route": "docs"}
+{"question": "Que risque un vendeur dont la note moyenne passe sous 3 ?", "route": "docs"}
+{"question": "Quelle amende pour un vendeur qui expédie en retard ?", "route": "docs"}
+{"question": "Quand les vendeurs reçoivent-ils l'argent de leurs ventes ?", "route": "docs"}
+{"question": "Quand le questionnaire de satisfaction est-il envoyé ?", "route": "docs"}
+{"question": "Combien de temps a-t-on pour laisser une évaluation ?", "route": "docs"}
+{"question": "Quels commentaires sont refusés par la modération ?", "route": "docs"}
+{"question": "Que fait le service client après une note de 1 étoile ?", "route": "docs"}
+{"question": "Un vendeur peut-il offrir une réduction contre un bon avis ?", "route": "docs"}
+{"question": "Comment les données des clients sont-elles anonymisées dans le jeu de données ?", "route": "docs"}
+{"question": "Combien de temps les données de commande sont-elles conservées ?", "route": "docs"}
+{"question": "Comment demander la suppression de mes données personnelles ?", "route": "docs"}
+{"question": "L'assistant IA peut-il modifier la base de données ?", "route": "docs"}
+{"question": "Combien de temps un bon de courtoisie reste-t-il valable ?", "route": "docs"}
+{"question": "Puis-je utiliser deux coupons promo sur la même commande ?", "route": "docs"}
+{"question": "Quel est le panier minimum pour utiliser un coupon ?", "route": "docs"}
+{"question": "Les délais de livraison changent-ils pendant la Black Friday ?", "route": "docs"}
+{"question": "Quels sont les horaires du SAC ?", "route": "docs"}
+{"question": "Que se passe-t-il si le vendeur et moi ne sommes pas d'accord sur un litige ?", "route": "docs"}
+{"question": "Le vendeur ne répond pas à ma réclamation, qui me rembourse ?", "route": "docs"}
+{"question": "Puis-je porter plainte auprès du PROCON ?", "route": "docs"}
+{"question": "What is the return window after delivery?", "route": "docs"}
+{"question": "How many interest-free installments are allowed on credit card?", "route": "docs"}
+{"question": "What commission does the marketplace charge sellers?", "route": "docs"}
+{"question": "Combien de commandes y a-t-il au total ?", "route": "sql"}
+{"question": "Combien de commandes ont le statut livré ?", "route": "sql"}
+{"question": "Combien de clients uniques ont passé commande ?", "route": "sql"}
+{"question": "Combien de vendeurs sont basés dans l'État de São Paulo (SP) ?", "route": "sql"}
+{"question": "Quelle est la note moyenne des avis clients ?", "route": "sql"}
+{"question": "Quel est le prix moyen d'un article vendu ?", "route": "sql"}
+{"question": "Combien de commandes ont été annulées ?", "route": "sql"}
+{"question": "Quelle est la répartition des commandes par statut ?", "route": "sql"}
+{"question": "Quel est le montant total payé par moyen de paiement ?", "route": "sql"}
+{"question": "Combien de commandes ont été passées en 2017 ?", "route": "sql"}
+{"question": "Quels sont les 5 États avec le plus de clients ?", "route": "sql"}
+{"question": "Quelles sont les 5 catégories de produits (en anglais) qui génèrent le plus de chiffre d'affaires ?", "route": "sql"}
+{"question": "Quel est le nombre de commandes par mois en 2018 ?", "route": "sql"}
+{"question": "Quel est le délai moyen de livraison en jours (de l'achat à la livraison) pour les commandes livrées ?", "route": "sql"}
+{"question": "Combien de commandes livrées sont arrivées après la date estimée ?", "route": "sql"}
+{"question": "Quel pourcentage des commandes livrées est arrivé en retard ?", "route": "sql"}
+{"question": "Quel est le nombre moyen de mensualités pour les paiements par carte de crédit ?", "route": "sql"}
+{"question": "Combien de paiements par carte de crédit ont plus de 10 mensualités ?", "route": "sql"}
+{"question": "Quels sont les 3 vendeurs ayant vendu le plus d'articles ?", "route": "sql"}
+{"question": "Quelle est la note moyenne des avis par État du client (top 5 des plus faibles) ?", "route": "sql"}
+{"question": "Quel est le frais de port moyen par article ?", "route": "sql"}
+{"question": "Quelle est la catégorie de produit (en anglais) avec le plus de produits au catalogue ?", "route": "sql"}
+{"question": "Combien d'avis ont une note inférieure ou égale à 2 ?", "route": "sql"}
+{"question": "Quelle est la note moyenne des commandes livrées en retard comparée à celles livrées à temps ?", "route": "sql"}
+{"question": "Quel est le chiffre d'affaires total (prix des articles) en 2017 ?", "route": "sql"}
+{"question": "Combien de commandes contiennent plus d'un article ?", "route": "sql"}
+{"question": "Quelle est la ville avec le plus de vendeurs ?", "route": "sql"}
+{"question": "Quel est le panier moyen (montant payé moyen par commande) ?", "route": "sql"}
+{"question": "Combien de commandes ont été payées avec un bon d'achat (voucher) ?", "route": "sql"}
+{"question": "Quel mois de 2017 a eu le plus de commandes ?", "route": "sql"}
+{"question": "How many products weigh more than 10 kg?", "route": "sql"}
+{"question": "Combien de commandes livrées en retard de plus de 7 jours ouvrent droit au remboursement des frais de port selon la politique ?", "route": "both"}
+{"question": "Selon la politique vendeurs, combien de vendeurs ont une note moyenne inférieure à 3 et seraient suspendus ?", "route": "both"}
+{"question": "Quelle commission la plateforme a-t-elle touchée sur le chiffre d'affaires de 2018 d'après la politique vendeurs ?", "route": "both"}
+{"question": "Combien de paiements par carte ont payé des intérêts selon la règle des mensualités ?", "route": "both"}
+{"question": "Combien de clients pouvaient annuler leur commande pour un retard de plus de 15 jours d'après la politique ?", "route": "both"}
+{"question": "Combien d'avis notés 1 ou 2 ont dû déclencher un ticket selon la politique des avis ?", "route": "both"}
+{"question": "How many deliveries were late enough to give a voucher refund under the shipping policy?", "route": "both"}
+{"question": "Combien de commandes indisponibles ont coûté une pénalité aux vendeurs selon la politique, et combien au total ?", "route": "both"}
+{"question": "Bonjour, tu es qui ?", "route": "general"}
+{"question": "Merci pour ton aide", "route": "general"}
+{"question": "Peux-tu me donner une recette de crêpes ?", "route": "general"}
+{"question": "Salut !", "route": "general"}
+{"question": "Hi there", "route": "general"}
+{"question": "Que peux-tu faire pour moi ?", "route": "general"}
