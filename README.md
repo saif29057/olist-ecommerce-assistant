@@ -87,7 +87,7 @@ Tout passe par `init_chat_model` de LangChain ; il suffit de modifier `.env` et 
 
 | Fournisseur | `.env` | Paquet |
 |---|---|---|
-| Groq (défaut) | `LLM_PROVIDER=groq` `LLM_MODEL=openai/gpt-oss-120b` `LLM_FAST_MODEL=llama-3.1-8b-instant` | `langchain-groq` |
+| Groq (défaut) | `LLM_PROVIDER=groq` `LLM_MODEL=openai/gpt-oss-120b` `LLM_FAST_MODEL=openai/gpt-oss-20b` | `langchain-groq` |
 | OpenAI | `LLM_PROVIDER=openai` `LLM_MODEL=gpt-4o-mini` | `langchain-openai` |
 | Ollama (local) | `LLM_PROVIDER=ollama` `LLM_MODEL=qwen2.5:7b` | `langchain-ollama` |
 | Gemini | `LLM_PROVIDER=google_genai` `LLM_MODEL=gemini-2.0-flash` | `langchain-google-genai` |
@@ -162,9 +162,19 @@ Résultats actuels (sans LLM) :
 | routeur | Accuracy | macro-F1 |
 |---|---|---|
 | mots-clés (baseline) | 0.570 | 0.643 |
-| **classifieur entraîné** | **0.892** | **0.860** |
+| classifieur entraîné (~10 ms) | 0.892 | 0.860 |
+| **LLM zero-shot `gpt-oss-20b`** (~6 s) | **0.968** | **0.935** |
 
-Les résultats complets sont dans [`eval/results/`](eval/results/).
+Avec LLM (`openai/gpt-oss-120b` via Groq) :
+
+| benchmark | résultat |
+|---|---|
+| Text-to-SQL, exactitude d'exécution | 0.875 (28/32), 100 % de SQL valide |
+| Bout en bout, réponses justes | 0.933 (14/15) |
+| Bout en bout, fidélité (LLM-juge 1-5) | 4.79 |
+| Citations inventées | 0 % |
+
+Les résultats complets et leur analyse sont dans [`eval/results/`](eval/results/) et dans le [rapport](docs/rapport_technique.md). Le palier gratuit de Groq est limité à 100 requêtes par jour et par modèle : les scripts acceptent `--sleep` et `--resume`.
 
 ---
 

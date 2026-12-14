@@ -41,7 +41,7 @@ Voir `docs/architecture.md` pour le détail. Résumé :
 
 - **LangGraph** : `router → (retrieve_docs) → (generate_sql → execute_sql ↺) → synthesize`.
 - **Outils** (`run_sql`, `search_policies`, `explain_schema`) exposés par un **serveur MCP** et utilisables par l'agent en direct ou via MCP.
-- **LLM** interchangeable via `init_chat_model` (Groq par défaut : `openai/gpt-oss-120b` pour la génération, `llama-3.1-8b-instant` pour le routage et le juge).
+- **LLM** interchangeable via `init_chat_model` (Groq par défaut : `openai/gpt-oss-120b` pour la génération, `openai/gpt-oss-20b` pour le routage et le juge).
 - **Interface** Streamlit.
 
 ### 3.1 Choix de conception
@@ -89,31 +89,49 @@ Analyse : seule, la recherche dense n'est pas meilleure que les méthodes lexica
 |---|---|---|
 | Mots-clés | 0.570 | 0.643 |
 | Classifieur entraîné | **0.892** | **0.860** |
-| LLM zero-shot (`llama-3.1-8b-instant`) | *à compléter* | |
+| LLM zero-shot (`openai/gpt-oss-20b`) | **0.968** | **0.935** |
 
-Le routeur par mots-clés classe à tort en `sql` les questions de politique formulées avec « combien de temps / combien de jours ». Le classifieur confond surtout `sql` ↔ `both` (questions de données contenant un vocabulaire de politique).
+Le routeur par mots-clés classe à tort en `sql` les questions de politique formulées avec « combien de temps / combien de jours ». Le classifieur confond surtout `sql` ↔ `both` (questions de données contenant un vocabulaire de politique). Le routeur LLM est le plus précis, mais coûte un appel LLM (~6 s en moyenne avec les limites du palier gratuit, contre ~10 ms pour le classifieur) : le classifieur est un bon compromis et sert de repli.
 
-### 5.4 Résultats — Text-to-SQL et réponses
+### 5.4 Résultats — Text-to-SQL
 
-*À compléter après exécution avec une clé Groq :*
+Modèle `openai/gpt-oss-120b` via Groq, prompt et boucle d'auto-correction identiques à la production (32 questions).
 
-```bash
-python eval/run_sql_eval.py                     # modèle principal
-python eval/run_sql_eval.py --model llama-3.1-8b-instant   # comparaison petit modèle
-python eval/run_answer_eval.py --sleep 2
-```
+| métrique | gpt-oss-120b |
+|---|---|
+| Exactitude d'exécution | **0.875** (28/32) |
+| … dont au 1er essai | 0.875 |
+| Taux de SQL valide | 1.000 |
+| Facile / moyen / difficile | 15/17 · 9/11 · 4/4 |
+| Latence moyenne | 5,7 s |
 
-| métrique | gpt-oss-120b | llama-3.1-8b |
-|---|---|---|
-| Exactitude d'exécution | | |
-| … dont au 1er essai | | |
-| Taux de SQL valide | | |
-| Exactitude des réponses (bout en bout) | | — |
-| Rappel des citations | | — |
-| Citations inventées | | — |
-| Fidélité (1-5) | | — |
+Les 4 « erreurs » sont des **ambiguïtés d'interprétation** plutôt que des requêtes fausses : le modèle ajoute `order_status = 'delivered'` (prix moyen d'un article *vendu*, commandes *livrées* en retard) ou compte les clients uniques (`customer_unique_id`) au lieu des lignes de `customers`. Cela montre la limite de l'exactitude d'exécution stricte : une partie de l'écart vient de la formulation des questions de référence. Aucune requête invalide : l'auto-correction n'a pas eu à intervenir.
 
-La chaîne d'évaluation a été validée avec un LLM « oracle » (`--mock`) : 32/32, ce qui confirme que le comparateur de résultats et la boucle d'exécution sont corrects.
+*Comparaison avec `openai/gpt-oss-20b` : interrompue par le quota du palier gratuit de Groq (100 requêtes/jour par modèle). Relancer avec `python eval/run_sql_eval.py --model openai/gpt-oss-20b --resume --sleep 1`.*
+
+### 5.5 Résultats — réponses de bout en bout
+
+Routeur classifieur, génération `gpt-oss-120b`, juge `gpt-oss-120b` (15 questions).
+
+| métrique | valeur |
+|---|---|
+| Bonne route | 0.867 |
+| Exactitude des réponses (faits attendus présents) | **0.933** (14/15) |
+| Rappel / précision des citations | 0.800 / 0.800 (voir ci-dessous) |
+| Citations inventées | **0.000** |
+| Fidélité (LLM-juge, 1-5) | **4.79** |
+| Latence moyenne | 10,3 s |
+
+| route | exactitude |
+|---|---|
+| docs | 6/6 |
+| sql | 4/4 |
+| both | 3/4 |
+| general | 1/1 |
+
+**Bug trouvé grâce au benchmark** : `gpt-oss` écrit parfois les clés avec des traits d'union insécables (`POL‑SHP‑002`, U+2011). Ces citations, pourtant correctes, n'étaient pas reconnues, d'où un rappel de citations sous-estimé (0,80). Corrigé (normalisation des tirets typographiques, test ajouté).
+
+L'unique réponse « fausse » (commandes avec plus de 7 jours de retard ouvrant droit au remboursement du port : 3 233 au lieu de 3 346) vient d'une lecture *plus fine* de la politique : le modèle a exclu les commandes qui bénéficiaient déjà de la livraison offerte (POL-SHP-002 §3). La réponse est cohérente avec les documents ; c'est la référence qui est simplifiée.
 
 ## 6. Tests et qualité logicielle
 
