@@ -1,0 +1,130 @@
+# Rapport technique — E-commerce Data & Policy Assistant
+
+**Cours** : AI Engineering — **Équipe** : Saif, Yosri — **Sujet** : E-commerce Data and Policy Assistant
+
+---
+
+## 1. Problématique
+
+Les équipes d'une marketplace se posent deux types de questions :
+- des questions **quantitatives** (« combien de commandes livrées en retard en 2017 ? ») dont la réponse est dans une base de données ;
+- des questions **normatives** (« à quoi a droit un client livré avec 10 jours de retard ? ») dont la réponse est dans des politiques écrites ;
+- et souvent les **deux à la fois** (« combien de commandes ouvrent droit à une compensation selon la politique ? »).
+
+Objectif : un assistant qui répond en langage naturel, **justifie** ses réponses (requête SQL visible, citations des articles de politique) et dont la qualité est **mesurée**.
+
+## 2. Données
+
+### 2.1 Base Olist
+Jeu de données public Olist (Brésil, 2016-2018) : 9 fichiers CSV chargés dans SQLite (`db/loader.py`) avec clés primaires et index.
+
+| Table | Lignes |
+|---|---|
+| orders | 99 441 |
+| customers | 99 441 |
+| order_items | 112 650 |
+| order_payments | 103 886 |
+| order_reviews | 99 224 |
+| products | 32 951 |
+| sellers | 3 095 |
+| category_translation | 71 |
+| geolocation | 1 000 163 |
+
+Nettoyage : correction des fautes dans les noms de colonnes (`product_name_lenght` → `product_name_length`), codes postaux conservés en texte (zéros initiaux), suppression du BOM UTF-8. Chaque table et colonne est documentée dans `db/schema.py` ; cette documentation alimente `explain_schema` et le prompt Text-to-SQL.
+
+### 2.2 Politiques
+Neuf politiques rédigées pour le projet (`policies/*.md`), cohérentes avec les colonnes de la base (ex. la politique de livraison définit le retard à partir de `order_delivered_customer_date` et `order_estimated_delivery_date`) afin de permettre des questions mixtes. Chaque document a un front matter YAML : `doc_id`, `title`, `category`, `version`, `effective_date`, `owner`, `tags`. Les articles sont numérotés pour être citables (`[POL-SHP-002 §5]`).
+
+## 3. Architecture
+
+Voir `docs/architecture.md` pour le détail. Résumé :
+
+- **LangGraph** : `router → (retrieve_docs) → (generate_sql → execute_sql ↺) → synthesize`.
+- **Outils** (`run_sql`, `search_policies`, `explain_schema`) exposés par un **serveur MCP** et utilisables par l'agent en direct ou via MCP.
+- **LLM** interchangeable via `init_chat_model` (Groq par défaut : `openai/gpt-oss-120b` pour la génération, `llama-3.1-8b-instant` pour le routage et le juge).
+- **Interface** Streamlit.
+
+### 3.1 Choix de conception
+1. **Graphe explicite plutôt qu'un agent libre** : moins d'appels LLM, comportement reproductible, trace exploitable pour la démonstration et le débogage. Un agent ReAct est fourni à titre de comparaison.
+2. **Route `both` séquentielle** (documents puis SQL) : les règles récupérées sont injectées dans le prompt SQL, ce qui permet au modèle d'utiliser les seuils métier (7 jours, 10 mensualités, 16 % de commission…).
+3. **Citations vérifiées** : une citation produite par le LLM n'est acceptée que si elle correspond à un passage effectivement récupéré.
+4. **Auto-correction SQL** : l'erreur SQLite est renvoyée au modèle (3 tentatives max).
+5. **Sécurité** : lecture seule garantie au niveau du moteur (pas seulement par le prompt).
+
+## 4. Composant « small model » : routeur entraîné
+
+Le routage est un problème de classification à 4 classes. Plutôt qu'un appel LLM à chaque question, nous entraînons un classifieur léger : TF-IDF (unigrammes/bigrammes de mots + n-grammes de caractères 2-5 sur texte normalisé) + régression logistique pondérée par classe, sur 130 questions annotées. Entraînement < 1 s, modèle ~100 Ko, inférence ~7 ms.
+
+Il sert de routeur autonome (`ROUTER=classifier`) et de repli si le routeur LLM échoue.
+
+Piste non réalisée : fine-tuning LoRA d'un petit modèle Text-to-SQL (ex. Qwen2.5-Coder-1.5B) sur des paires question/SQL Olist ; le benchmark Text-to-SQL est prêt à l'accueillir (`--model`).
+
+## 5. Évaluation
+
+### 5.1 Protocole
+| Volet | Jeu | Métriques |
+|---|---|---|
+| Récupération | 48 questions paraphrasées (FR + EN), 52 passages pertinents annotés | Recall@k, Precision@k, Hit@k, MRR, nDCG@5 |
+| Routage | 93 questions de test (distinctes de l'entraînement) | accuracy, macro-F1, matrice de confusion |
+| Text-to-SQL | 32 questions avec SQL de référence vérifié (17 faciles, 11 moyennes, 4 difficiles) | exactitude d'exécution (résultats comparés, tolérance d'arrondi et de colonnes supplémentaires), taux de SQL valide, apport de l'auto-correction |
+| Réponses | 15 questions de bout en bout (docs, sql, both, general) | bonne route, faits attendus présents, rappel/précision des citations, taux de citations inventées, fidélité notée 1-5 par un LLM-juge, latence |
+
+Les questions de récupération sont volontairement **paraphrasées** (« changer d'avis » pour « rétractation ») afin de ne pas favoriser la correspondance lexicale.
+
+### 5.2 Résultats — récupération
+
+| retriever | Recall@1 | Recall@3 | Recall@5 | MRR | nDCG@5 |
+|---|---|---|---|---|---|
+| BM25 (Snowball FR) | 0.594 | 0.781 | 0.927 | 0.734 | 0.776 |
+| TF-IDF caractères | 0.625 | 0.885 | 0.938 | 0.770 | 0.803 |
+| Hybride BM25 + TF-IDF (RRF) | **0.698** | **0.885** | **0.948** | **0.813** | **0.842** |
+| Dense multilingue / Hybride BM25 + dense | *à compléter (`python eval/run_retrieval_eval.py`)* | | | | |
+
+Analyse : la fusion RRF améliore le Recall@1 de 7 à 10 points par rapport à chaque méthode seule : BM25 et TF-IDF font des erreurs différentes. La racinisation Snowball a corrigé un échec observé (« rétracter » ≠ « rétractation »). Les échecs restants concernent des questions où le vocabulaire diffère totalement (« changer d'avis »), cas où la recherche dense devrait aider.
+
+### 5.3 Résultats — routage
+
+| routeur | Accuracy | macro-F1 |
+|---|---|---|
+| Mots-clés | 0.570 | 0.643 |
+| Classifieur entraîné | **0.892** | **0.860** |
+| LLM zero-shot (`llama-3.1-8b-instant`) | *à compléter* | |
+
+Le routeur par mots-clés classe à tort en `sql` les questions de politique formulées avec « combien de temps / combien de jours ». Le classifieur confond surtout `sql` ↔ `both` (questions de données contenant un vocabulaire de politique).
+
+### 5.4 Résultats — Text-to-SQL et réponses
+
+*À compléter après exécution avec une clé Groq :*
+
+```bash
+python eval/run_sql_eval.py                     # modèle principal
+python eval/run_sql_eval.py --model llama-3.1-8b-instant   # comparaison petit modèle
+python eval/run_answer_eval.py --sleep 2
+```
+
+| métrique | gpt-oss-120b | llama-3.1-8b |
+|---|---|---|
+| Exactitude d'exécution | | |
+| … dont au 1er essai | | |
+| Taux de SQL valide | | |
+| Exactitude des réponses (bout en bout) | | — |
+| Rappel des citations | | — |
+| Citations inventées | | — |
+| Fidélité (1-5) | | — |
+
+La chaîne d'évaluation a été validée avec un LLM « oracle » (`--mock`) : 32/32, ce qui confirme que le comparateur de résultats et la boucle d'exécution sont corrects.
+
+## 6. Tests et qualité logicielle
+
+~40 tests pytest sans appel LLM (modèles factices de LangChain) : sécurité SQL, métadonnées, retrievers, serveur MCP réellement lancé en stdio, chemins du graphe (y compris l'auto-correction SQL), agent ReAct, métriques, rendu Streamlit (`AppTest`).
+
+## 7. Limites et perspectives
+
+- Politiques fictives et peu nombreuses (50 passages) : le corpus de récupération est petit ; un corpus plus grand rendrait la recherche dense et le re-ranking plus utiles.
+- Le juge de fidélité est un LLM : biais possibles ; une annotation humaine d'un échantillon permettrait de le calibrer.
+- Text-to-SQL : pas de sélection de schéma (le schéma complet tient dans le contexte) ; avec une base plus grande, il faudrait récupérer les tables pertinentes.
+- Pistes : re-ranking cross-encoder, fine-tuning LoRA Text-to-SQL, évaluation sur Spider, mémoire de conversation persistante (checkpointer LangGraph), authentification et journalisation des requêtes.
+
+## 8. Reproduction
+
+Voir le README : installation, `make setup`, `make test`, `make eval`, `make eval-llm`, `make app`.
