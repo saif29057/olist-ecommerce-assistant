@@ -149,13 +149,15 @@ make eval-llm    # avec LLM : routeur LLM, Text-to-SQL, réponses de bout en bou
 | `eval/run_sql_eval.py` | 32 questions + SQL de référence (easy/medium/hard) | Exactitude d'exécution, taux de SQL valide, auto-correction |
 | `eval/run_answer_eval.py` | 15 questions de bout en bout | Bonne route, exactitude des faits, rappel/précision des citations, citations inventées, fidélité (LLM-juge 1-5), latence |
 
-Résultats actuels (sans LLM ; le modèle dense n'était pas téléchargeable dans l'environnement de build) :
+Résultats actuels (sans LLM) :
 
 | retriever | Recall@1 | Recall@3 | Recall@5 | MRR | nDCG@5 |
 |---|---|---|---|---|---|
 | BM25 (stemming FR) | 0.594 | 0.781 | 0.927 | 0.734 | 0.776 |
 | TF-IDF (n-grammes de caractères) | 0.625 | 0.885 | 0.938 | 0.770 | 0.803 |
-| **Hybride BM25 + TF-IDF (RRF)** | **0.698** | **0.885** | **0.948** | **0.813** | **0.842** |
+| Dense multilingue (MiniLM-L12) | 0.615 | 0.865 | 0.906 | 0.765 | 0.791 |
+| Hybride BM25 + TF-IDF (RRF, repli hors ligne) | 0.698 | 0.885 | 0.948 | 0.813 | 0.842 |
+| **Hybride BM25 + dense (RRF, défaut)** | **0.729** | **0.917** | **0.969** | **0.854** | **0.878** |
 
 | routeur | Accuracy | macro-F1 |
 |---|---|---|

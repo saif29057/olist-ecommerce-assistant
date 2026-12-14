@@ -77,10 +77,11 @@ Les questions de récupération sont volontairement **paraphrasées** (« change
 |---|---|---|---|---|---|
 | BM25 (Snowball FR) | 0.594 | 0.781 | 0.927 | 0.734 | 0.776 |
 | TF-IDF caractères | 0.625 | 0.885 | 0.938 | 0.770 | 0.803 |
-| Hybride BM25 + TF-IDF (RRF) | **0.698** | **0.885** | **0.948** | **0.813** | **0.842** |
-| Dense multilingue / Hybride BM25 + dense | *à compléter (`python eval/run_retrieval_eval.py`)* | | | | |
+| Dense multilingue (`paraphrase-multilingual-MiniLM-L12-v2`) | 0.615 | 0.865 | 0.906 | 0.765 | 0.791 |
+| Hybride BM25 + TF-IDF (RRF, repli hors ligne) | 0.698 | 0.885 | 0.948 | 0.813 | 0.842 |
+| **Hybride BM25 + dense (RRF, configuration par défaut)** | **0.729** | **0.917** | **0.969** | **0.854** | **0.878** |
 
-Analyse : la fusion RRF améliore le Recall@1 de 7 à 10 points par rapport à chaque méthode seule : BM25 et TF-IDF font des erreurs différentes. La racinisation Snowball a corrigé un échec observé (« rétracter » ≠ « rétractation »). Les échecs restants concernent des questions où le vocabulaire diffère totalement (« changer d'avis »), cas où la recherche dense devrait aider.
+Analyse : seule, la recherche dense n'est pas meilleure que les méthodes lexicales sur ce petit corpus très spécialisé (termes métier : boleto, voucher, R$). En revanche, la fusion RRF BM25 + dense est la meilleure configuration sur toutes les métriques (Recall@1 +13,5 points par rapport à BM25, MRR 0,854) : les deux familles de méthodes se trompent sur des questions différentes (lexical : paraphrases comme « changer d'avis » ; dense : termes techniques exacts). La racinisation Snowball a corrigé un échec observé (« rétracter » ≠ « rétractation »). Coût : ~15 ms par requête pour l'encodage de la question sur CPU.
 
 ### 5.3 Résultats — routage
 
