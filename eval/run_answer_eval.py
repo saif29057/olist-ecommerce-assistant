@@ -51,14 +51,32 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--router", default="llm")
     p.add_argument("--no-judge", action="store_true")
+    p.add_argument("--judge-model", help="model used as judge (default: LLM_FAST_MODEL)")
+    p.add_argument("--resume", action="store_true",
+                   help="only re-run questions that failed with an API error in eval/results/answers.json")
     p.add_argument("--sleep", type=float, default=0.0, help="pause between questions (rate limits)")
     a = p.parse_args()
     data = load_jsonl(ROOT / "eval/datasets/e2e.jsonl")
     agent = OlistAgent(backend=DirectBackend(), router=a.router)
-    judge_llm = None if a.no_judge else get_llm(fast=True)
+    if a.no_judge:
+        judge_llm = None
+    elif a.judge_model:
+        from langchain.chat_models import init_chat_model
 
+        from olist_assistant.config import settings
+        judge_llm = init_chat_model(a.judge_model, model_provider=settings.llm_provider, temperature=0)
+    else:
+        judge_llm = get_llm(fast=True)
+
+    previous = {}
+    prev_path = ROOT / "eval/results/answers.json"
+    if a.resume and prev_path.exists():
+        previous = {r["question"]: r for r in json.loads(prev_path.read_text())["rows"] if r["route_pred"] != "error"}
     rows = []
     for d in data:
+        if d["question"] in previous:
+            rows.append(previous[d["question"]])
+            continue
         t0 = time.perf_counter()
         try:
             out = agent.ask(d["question"])
@@ -77,7 +95,7 @@ def main():
         if judge_llm and d["route"] != "general" and out.get("route") != "error":
             r["faithfulness"] = judge(judge_llm, build_context(out), out["answer"])
         rows.append(r)
-        print(f"{'OK ' if r['correct'] else 'KO '}[{r['route_pred']}] {d['question'][:70]}")
+        print(f"{'OK ' if r['correct'] else 'KO '}[{r['route_pred']}] {d['question'][:70]}", flush=True)
         time.sleep(a.sleep)
 
     def mean(key, subset=None):

@@ -35,6 +35,8 @@ def main():
     p.add_argument("--model", help="override LLM_MODEL")
     p.add_argument("--mock", action="store_true")
     p.add_argument("--limit", type=int)
+    p.add_argument("--resume", action="store_true", help="only re-run questions that hit an API error")
+    p.add_argument("--sleep", type=float, default=0.0, help="pause between questions (rate limits)")
     a = p.parse_args()
     data = load_jsonl(ROOT / "eval/datasets/text2sql.jsonl")[: a.limit]
 
@@ -48,8 +50,21 @@ def main():
         llm, label = init_chat_model(model, model_provider=settings.llm_provider, temperature=0), model
 
     agent = OlistAgent(llm=llm, backend=DirectBackend())
+    name = "text2sql_mock" if a.mock else "text2sql_" + label.split("/")[-1]
+    previous = {}
+    prev_path = ROOT / "eval" / "results" / f"{name}.json"
+    if a.resume and prev_path.exists():
+        import json
+        previous = {r["id"]: r for r in json.loads(prev_path.read_text())["rows"]
+                    if not (r.get("error") or "").startswith(("RateLimitError", "APIError", "APIConnectionError"))}
     rows, by_diff = [], defaultdict(lambda: [0, 0])
     for d in data:
+        if d["id"] in previous:
+            r = previous[d["id"]]
+            rows.append(r)
+            by_diff[d["difficulty"]][0] += r["match"]
+            by_diff[d["difficulty"]][1] += 1
+            continue
         gold = run_sql(d["gold_sql"], row_limit=1000)
         t0 = time.perf_counter()
         state: dict = {"question": d["question"], "history": [], "trace": [], "route": "sql"}
@@ -69,7 +84,8 @@ def main():
                      "valid": not res.get("error"), "attempts": len(state.get("sql_attempts", [])) + (0 if res.get("error") else 1),
                      "pred_sql": state.get("sql"), "gold_sql": d["gold_sql"], "error": res.get("error"),
                      "latency_s": round(time.perf_counter() - t0, 2)})
-        print(f"{'OK ' if ok else 'KO '} {d['id']} {d['question'][:70]}")
+        print(f"{'OK ' if ok else 'KO '} {d['id']} {d['question'][:70]}", flush=True)
+        time.sleep(a.sleep)
 
     n = len(rows)
     ex_acc = sum(r["match"] for r in rows) / n
@@ -86,7 +102,6 @@ def main():
           f"| Mean latency (s) | {lat:.2f} |", "",
           "| difficulty | accuracy |", "|---|---|"]
     md += [f"| {k} | {v[0]}/{v[1]} ({v[0]/v[1]:.2f}) |" for k, v in sorted(by_diff.items())]
-    name = "text2sql_mock" if a.mock else "text2sql"
     write_results(name, {"model": label, "execution_accuracy": ex_acc, "valid_sql_rate": valid,
                          "first_try_accuracy": first_try, "by_difficulty": dict(by_diff), "rows": rows},
                   "\n".join(md) + "\n")
