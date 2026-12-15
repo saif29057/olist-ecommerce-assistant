@@ -169,7 +169,7 @@ Avec LLM (`openai/gpt-oss-120b` via Groq) :
 
 | benchmark | résultat |
 |---|---|
-| Text-to-SQL, exactitude d'exécution | 0.875 (28/32), 100 % de SQL valide |
+| Text-to-SQL, exactitude d'exécution | 0.875 (28/32), 100 % de SQL valide (qwen3.8-27b : 0.875 aussi) |
 | Bout en bout, réponses justes | 0.933 (14/15) |
 | Bout en bout, fidélité (LLM-juge 1-5) | 4.79 |
 | Citations inventées | 0 % |

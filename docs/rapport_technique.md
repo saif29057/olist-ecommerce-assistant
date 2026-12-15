@@ -95,19 +95,21 @@ Le routeur par mots-clés classe à tort en `sql` les questions de politique for
 
 ### 5.4 Résultats — Text-to-SQL
 
-Modèle `openai/gpt-oss-120b` via Groq, prompt et boucle d'auto-correction identiques à la production (32 questions).
+Deux modèles via Groq, prompt et boucle d'auto-correction identiques à la production (32 questions).
 
-| métrique | gpt-oss-120b |
-|---|---|
-| Exactitude d'exécution | **0.875** (28/32) |
-| … dont au 1er essai | 0.875 |
-| Taux de SQL valide | 1.000 |
-| Facile / moyen / difficile | 15/17 · 9/11 · 4/4 |
-| Latence moyenne | 5,7 s |
+| métrique | gpt-oss-120b | qwen3.8-27b |
+|---|---|---|
+| Exactitude d'exécution | **0.875** (28/32) | **0.875** (28/32) |
+| … dont au 1er essai | 0.875 | 0.875 |
+| Taux de SQL valide | 1.000 | 1.000 |
+| Facile / moyen / difficile | 15/17 · 9/11 · 4/4 | 16/17 · 8/11 · 4/4 |
+| Latence moyenne | 5,7 s | 4,8 s |
 
-Les 4 « erreurs » sont des **ambiguïtés d'interprétation** plutôt que des requêtes fausses : le modèle ajoute `order_status = 'delivered'` (prix moyen d'un article *vendu*, commandes *livrées* en retard) ou compte les clients uniques (`customer_unique_id`) au lieu des lignes de `customers`. Cela montre la limite de l'exactitude d'exécution stricte : une partie de l'écart vient de la formulation des questions de référence. Aucune requête invalide : l'auto-correction n'a pas eu à intervenir.
+Comparateur : exactitude d'exécution « relâchée » (style Spider) : valeurs arrondies à 2 décimales, ordre des lignes ignoré sauf `ORDER BY`, colonnes supplémentaires tolérées, et une réponse « top-1 » qui ne renvoie que le libellé (sans la colonne de comptage de la référence) est acceptée. Ce dernier assouplissement a été ajouté après analyse des erreurs de Qwen (2 réponses justes refusées à tort) ; les résultats sont recalculés sans nouvel appel LLM (`--rescore`).
 
-*Comparaison avec `openai/gpt-oss-20b` : interrompue par le quota du palier gratuit de Groq (100 requêtes/jour par modèle). Relancer avec `python eval/run_sql_eval.py --model openai/gpt-oss-20b --resume --sleep 1`.*
+Analyse des erreurs : la plupart sont des **ambiguïtés d'interprétation** plutôt que des requêtes fausses. Les deux modèles ajoutent `order_status = 'delivered'` pour « commandes livrées en retard » et comptent les clients uniques (`customer_unique_id`) pour « États avec le plus de clients » : ces choix sont défendables, et une partie de l'écart vient donc de la formulation des questions de référence. Une vraie erreur de Qwen : « panier moyen » calculé par paiement au lieu de par commande. Aucune requête invalide : l'auto-correction n'a pas eu à intervenir.
+
+Conclusion : un modèle de 27 B paramètres égale le 120 B sur ce schéma bien documenté, avec une latence plus faible ; la documentation du schéma (`explain_schema`) dans le prompt compte davantage que la taille du modèle.
 
 ### 5.5 Résultats — réponses de bout en bout
 
