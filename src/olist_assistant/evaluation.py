@@ -79,9 +79,17 @@ def execution_match(pred_rows: list, gold_rows: list, ordered: bool = False) -> 
         return False
     gold = _norm_rows(gold_rows)
     n_gold, n_pred = len(gold[0]), len(pred_rows[0])
-    if n_pred < n_gold:
-        return False
     from itertools import permutations
+
+    if n_pred < n_gold:
+        # The prediction may omit a helper column of the gold query (e.g. the COUNT used
+        # to pick a top-1 label): compare against projections of the gold result.
+        pred = _norm_rows(pred_rows)
+        for cols in permutations(range(n_gold), n_pred):
+            g = _norm_rows(gold_rows, list(cols))
+            if (pred == g) if ordered else (Counter(pred) == Counter(g)):
+                return True
+        return False
 
     for cols in permutations(range(n_pred), n_gold):
         pred = _norm_rows(pred_rows, list(cols))

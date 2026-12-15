@@ -35,6 +35,8 @@ def main():
     p.add_argument("--model", help="override LLM_MODEL")
     p.add_argument("--mock", action="store_true")
     p.add_argument("--limit", type=int)
+    p.add_argument("--rescore", action="store_true",
+                   help="re-execute the saved predicted SQL and recompute the metrics (no LLM call)")
     p.add_argument("--resume", action="store_true", help="only re-run questions that hit an API error")
     p.add_argument("--sleep", type=float, default=0.0, help="pause between questions (rate limits)")
     a = p.parse_args()
@@ -53,7 +55,16 @@ def main():
     name = "text2sql_mock" if a.mock else "text2sql_" + label.split("/")[-1]
     previous = {}
     prev_path = ROOT / "eval" / "results" / f"{name}.json"
-    if a.resume and prev_path.exists():
+    if a.rescore:
+        import json
+        for r in json.loads(prev_path.read_text())["rows"]:
+            if r.get("pred_sql") and not (r.get("error") or "").startswith("RateLimitError"):
+                gold_ex = next(x for x in data if x["id"] == r["id"])
+                res = run_sql(r["pred_sql"], row_limit=1000)
+                r["match"] = res.ok and execution_match(res.rows, run_sql(gold_ex["gold_sql"], row_limit=1000).rows,
+                                                        ordered=gold_ex["ordered"])
+            previous[r["id"]] = r
+    elif a.resume and prev_path.exists():
         import json
         previous = {r["id"]: r for r in json.loads(prev_path.read_text())["rows"]
                     if not (r.get("error") or "").startswith(("RateLimitError", "APIError", "APIConnectionError"))}

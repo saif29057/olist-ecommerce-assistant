@@ -17,6 +17,8 @@ def test_execution_match_relaxed():
     assert execution_match([("b", 2), ("a", 1)], [("a", 1), ("b", 2)])   # unordered
     assert not execution_match([("b", 2), ("a", 1)], [("a", 1), ("b", 2)], ordered=True)
     assert not execution_match([(1,)], [(2,)])
+    assert execution_match([("2017-11",)], [("2017-11", 7544)])         # label only, top-1
+    assert not execution_match([("2017-10",)], [("2017-11", 7544)])
 
 
 def test_keyword_and_f1():
