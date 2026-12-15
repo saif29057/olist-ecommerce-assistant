@@ -170,8 +170,9 @@ Avec LLM (`openai/gpt-oss-120b` via Groq) :
 | benchmark | résultat |
 |---|---|
 | Text-to-SQL, exactitude d'exécution | 0.875 (28/32), 100 % de SQL valide (qwen3.8-27b : 0.875 aussi) |
-| Bout en bout, réponses justes | 0.933 (14/15) |
-| Bout en bout, fidélité (LLM-juge 1-5) | 4.79 |
+| Bout en bout, réponses justes | 0.867 (13/15 ; les 2 écarts sont des lectures plus fines des politiques) |
+| Bout en bout, fidélité (LLM-juge 1-5) | 5.00 |
+| Rappel / précision des citations | 1.00 / 1.00 |
 | Citations inventées | 0 % |
 
 Les résultats complets et leur analyse sont dans [`eval/results/`](eval/results/) et dans le [rapport](docs/rapport_technique.md). Le palier gratuit de Groq est limité à 100 requêtes par jour et par modèle : les scripts acceptent `--sleep` et `--resume`.

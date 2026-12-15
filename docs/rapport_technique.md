@@ -113,27 +113,33 @@ Conclusion : un modèle de 27 B paramètres égale le 120 B sur ce schéma bien 
 
 ### 5.5 Résultats — réponses de bout en bout
 
-Routeur classifieur, génération `gpt-oss-120b`, juge `gpt-oss-120b` (15 questions).
+Routeur classifieur, génération `gpt-oss-120b`, juge `gpt-oss-120b` (15 questions), après correction du bug de citations décrit ci-dessous.
 
 | métrique | valeur |
 |---|---|
 | Bonne route | 0.867 |
-| Exactitude des réponses (faits attendus présents) | **0.933** (14/15) |
-| Rappel / précision des citations | 0.800 / 0.800 (voir ci-dessous) |
+| Exactitude des réponses (faits attendus présents) | **0.867** (13/15) |
+| Rappel / précision des citations | **1.000 / 1.000** |
 | Citations inventées | **0.000** |
-| Fidélité (LLM-juge, 1-5) | **4.79** |
-| Latence moyenne | 10,3 s |
+| Fidélité (LLM-juge, 1-5) | **5.00** |
+| Latence moyenne | 9,2 s |
 
 | route | exactitude |
 |---|---|
 | docs | 6/6 |
 | sql | 4/4 |
-| both | 3/4 |
+| both | 2/4 |
 | general | 1/1 |
 
-**Bug trouvé grâce au benchmark** : `gpt-oss` écrit parfois les clés avec des traits d'union insécables (`POL‑SHP‑002`, U+2011). Ces citations, pourtant correctes, n'étaient pas reconnues, d'où un rappel de citations sous-estimé (0,80). Corrigé (normalisation des tirets typographiques, test ajouté).
+**Bug trouvé grâce au benchmark** : `gpt-oss` écrit parfois les clés avec des traits d'union insécables (`POL‑SHP‑002`, U+2011). Ces citations, pourtant correctes, n'étaient pas reconnues : lors d'un premier passage le rappel des citations n'était que de 0,80. Après normalisation des tirets typographiques (test ajouté), le rappel et la précision passent à 1,00.
 
-L'unique réponse « fausse » (commandes avec plus de 7 jours de retard ouvrant droit au remboursement du port : 3 233 au lieu de 3 346) vient d'une lecture *plus fine* de la politique : le modèle a exclu les commandes qui bénéficiaient déjà de la livraison offerte (POL-SHP-002 §3). La réponse est cohérente avec les documents ; c'est la référence qui est simplifiée.
+Les deux réponses « fausses » (route `both`) viennent d'une lecture **plus fine** des politiques que la référence, toujours avec la bonne citation :
+- commandes avec plus de 7 jours de retard ouvrant droit au remboursement du port : 3 233 au lieu de 3 346, car le modèle exclut les commandes qui bénéficiaient déjà de la livraison offerte (POL-SHP-002 §3) ;
+- commission 2017 : R$ 954 017 au lieu de R$ 984 929, car le modèle ne compte que les commandes effectivement livrées (les vendeurs ne sont payés qu'après livraison, POL-SEL-005 §5).
+
+Ces écarts montrent que les questions mixtes sont les plus difficiles à évaluer automatiquement : plusieurs réponses peuvent être justifiables selon la façon dont on combine les règles. Le juge de fidélité (5/5) confirme que les réponses restent ancrées dans le contexte.
+
+Note : le palier gratuit de Groq limite chaque modèle à 100 requêtes par jour ; les scripts disposent de `--sleep`, `--resume` (reprise des seules questions en erreur) et `--rescore` (recalcul sans appel LLM).
 
 ## 6. Tests et qualité logicielle
 

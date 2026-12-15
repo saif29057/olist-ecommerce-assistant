@@ -1,0 +1,290 @@
+{
+  "summary": {
+    "route_accuracy": 0.8666666666666667,
+    "answer_correctness": 0.8666666666666667,
+    "citation_recall": 1.0,
+    "citation_precision": 1.0,
+    "invalid_citation_rate": 0.0,
+    "faithfulness_mean_1to5": 5.0,
+    "latency_mean_s": 9.168000000000001
+  },
+  "rows": [
+    {
+      "question": "Combien de jours ai-je pour me rétracter après la livraison ?",
+      "route_gold": "docs",
+      "route_pred": "docs",
+      "route_ok": true,
+      "correct": true,
+      "citations": [
+        "POL-RET-001#2"
+      ],
+      "invalid_citations": [],
+      "latency_s": 5.77,
+      "answer": "Vous disposez de **7 jours calendaires** à compter de la date de livraison effective pour exercer votre droit de rétractation, sans justification [POL-RET-001 §2].",
+      "sql": null,
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "En combien de mensualités sans intérêts puis-je payer par carte ?",
+      "route_gold": "docs",
+      "route_pred": "docs",
+      "route_ok": true,
+      "correct": true,
+      "citations": [
+        "POL-PAY-003#2"
+      ],
+      "invalid_citations": [],
+      "latency_s": 0.69,
+      "answer": "Vous pouvez payer par carte de crédit en **jusqu’à 10 mensualités sans intérêts** ; au-delà (11 à 24 mensualités), des intérêts de 1,99 % par mois s’appliquent [POL-PAY-003 §2].",
+      "sql": null,
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Quelle compensation pour une livraison avec 10 jours de retard ?",
+      "route_gold": "docs",
+      "route_pred": "both",
+      "route_ok": false,
+      "correct": true,
+      "citations": [
+        "POL-SHP-002#5"
+      ],
+      "invalid_citations": [],
+      "latency_s": 11.42,
+      "answer": "Selon la politique de livraison Olist, un retard de **plus de 7 jours** entraîne un **remboursement automatique des frais de port** sous forme de bon d’achat ; le client ne reçoit pas de compensation supplémentaire tant que le retard n’atteint pas 15 jours ([POL‑SHP‑002 §5]).\n\nAinsi, pour une commande livrée avec **10 jours de retard**, la compensation consiste à rembourser le **montant des frais de port** (freight_value) de la commande, sous forme de bon d’achat.\n\nLe montant exact correspond au total des frais de port de la commande concernée. La requête SQL qui recherche les commandes avec un retard de 10 jours n’a retourné aucun enregistrement, donc le chiffre précis n’est pas disponible dans la base de données actuelle. Si un enregistrement était présent, le montant de la compensation serait égal à la colonne **freight_total** (ou **compensation_amount**) de ce résultat.",
+      "sql": "SELECT\n    o.order_id,\n    ROUND(julianday(o.order_delivered_customer_date) - julianday(o.order_estimated_delivery_date)) AS delay_days,\n    ROUND(SUM(oi.freight_value), 2) AS freight_total,\n    ROUND(SUM(oi.freight_value), 2) AS compensation_amount   -- refund of freight for >7 days delay\nFROM orders AS o\nJOIN order_items AS oi\n    ON oi.order_id = o.order_id\nWHERE o.order_delivered_customer_date IS NOT NULL\n  AND o.order_estimated_delivery_date IS NOT NULL\n  AND (julianday(o.order_delivered_customer_date) - julianday(o.order_estimated_delivery_date)) = 10\nGROUP BY o.order_id\nORDER BY compensation_amount DESC\nLIMIT 50;",
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Quel est le taux de commission prélevé sur les vendeurs ?",
+      "route_gold": "docs",
+      "route_pred": "docs",
+      "route_ok": true,
+      "correct": true,
+      "citations": [
+        "POL-SEL-005#1"
+      ],
+      "invalid_citations": [],
+      "latency_s": 7.28,
+      "answer": "Le taux de commission prélevé par la marketplace sur le prix des produits vendus est de **16 %** [POL-SEL-005 §1].",
+      "sql": null,
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Que se passe-t-il si un boleto n'est pas payé à temps ?",
+      "route_gold": "docs",
+      "route_pred": "docs",
+      "route_ok": true,
+      "correct": true,
+      "citations": [
+        "POL-CAN-004#2",
+        "POL-PAY-003#3"
+      ],
+      "invalid_citations": [],
+      "latency_s": 7.28,
+      "answer": "Si le boleto n’est pas réglé avant son échéance (3 jours ouvrés après la commande), la commande est automatiquement annulée ; le statut passe à **`canceled`** [POL-PAY-003 §3][POL-CAN-004 §2].",
+      "sql": null,
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Quelle est la durée de validité d'un bon de courtoisie ?",
+      "route_gold": "docs",
+      "route_pred": "docs",
+      "route_ok": true,
+      "correct": true,
+      "citations": [
+        "POL-PRO-008#2"
+      ],
+      "invalid_citations": [],
+      "latency_s": 7.21,
+      "answer": "Les bons de courtoisie sont valables **6 mois** [POL-PRO-008 §2].",
+      "sql": null,
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Combien de commandes ont été annulées ?",
+      "route_gold": "sql",
+      "route_pred": "both",
+      "route_ok": false,
+      "correct": true,
+      "citations": [],
+      "invalid_citations": [],
+      "latency_s": 14.33,
+      "answer": "Il y a **625 commandes** qui ont le statut `canceled` dans la base de données. (données issues du résultat SQL).",
+      "sql": "SELECT COUNT(*) AS cancelled_orders\nFROM orders\nWHERE order_status = 'canceled';",
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Quelle est la note moyenne des avis clients ?",
+      "route_gold": "sql",
+      "route_pred": "sql",
+      "route_ok": true,
+      "correct": true,
+      "citations": [],
+      "invalid_citations": [],
+      "latency_s": 14.1,
+      "answer": "La note moyenne des avis clients est de **4,09** (d’après les données de la base).",
+      "sql": "SELECT ROUND(AVG(review_score), 2) AS average_review_score\nFROM order_reviews\nWHERE review_score IS NOT NULL;",
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Quel moyen de paiement représente le plus gros montant total ?",
+      "route_gold": "sql",
+      "route_pred": "sql",
+      "route_ok": true,
+      "correct": true,
+      "citations": [],
+      "invalid_citations": [],
+      "latency_s": 15.64,
+      "answer": "Le moyen de paiement qui représente le plus gros montant total est **la carte de crédit** (credit_card), avec un total de **R$ 12 542 084,19** d’après les données de la base [SQL result].",
+      "sql": "SELECT\n    op.payment_type,\n    ROUND(SUM(op.payment_value), 2) AS total_amount\nFROM order_payments AS op\nGROUP BY op.payment_type\nORDER BY total_amount DESC\nLIMIT 1;",
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Quel mois de 2017 a eu le plus de commandes ?",
+      "route_gold": "sql",
+      "route_pred": "sql",
+      "route_ok": true,
+      "correct": true,
+      "citations": [],
+      "invalid_citations": [],
+      "latency_s": 14.27,
+      "answer": "Le mois de **novembre 2017** a enregistré le plus grand nombre de commandes, avec **7 544 commandes** (données issues de la base de données).",
+      "sql": "SELECT \n    strftime('%Y-%m', o.order_purchase_timestamp) AS month,\n    COUNT(*) AS order_count\nFROM orders AS o\nWHERE strftime('%Y', o.order_purchase_timestamp) = '2017'\nGROUP BY month\nORDER BY order_count DESC\nLIMIT 1;",
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Combien de commandes livrées avec plus de 7 jours de retard donnent droit au remboursement des frais de port selon la politique ?",
+      "route_gold": "both",
+      "route_pred": "both",
+      "route_ok": true,
+      "correct": false,
+      "citations": [
+        "POL-SHP-002#5"
+      ],
+      "invalid_citations": [],
+      "latency_s": 17.96,
+      "answer": "Selon la politique de livraison, tout retard **supérieur à 7 jours** entraîne le remboursement automatique des frais de port sous forme de bon d’achat [POL-SHP-002 §5].\n\nLe nombre de commandes livrées avec un retard de plus de 7 jours et dont les frais de port sont donc remboursables (c’est‑à‑dire : frais de port > 0 et non éligibles à la livraison offerte) est de **3 233** — ce chiffre provient de la requête SQL exécutée sur la base de données.",
+      "sql": "SELECT COUNT(*) AS delayed_orders_with_freight_refund\nFROM (\n    SELECT \n        o.order_id,\n        SUM(oi.price) AS total_price,\n        SUM(oi.freight_value) AS total_freight,\n        c.customer_state,\n        s.seller_state,\n        (julianday(o.order_delivered_customer_date) - julianday(o.order_estimated_delivery_date)) AS delay_days\n    FROM orders AS o\n    JOIN customers AS c      ON o.customer_id = c.customer_id\n    JOIN order_items AS oi   ON o.order_id = oi.order_id\n    JOIN sellers AS s        ON oi.seller_id = s.seller_id\n    WHERE o.order_status = 'delivered'\n      AND o.order_delivered_customer_date IS NOT NULL\n      AND o.order_estimated_delivery_date IS NOT NULL\n    GROUP BY o.order_id\n    HAVING delay_days > 7\n       AND total_freight > 0\n       AND NOT (total_price >= 199 AND c.customer_state = s.seller_state)\n) AS delayed_orders;",
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Combien de paiements par carte de crédit dépassent le nombre de mensualités sans intérêts prévu par la politique ?",
+      "route_gold": "both",
+      "route_pred": "both",
+      "route_ok": true,
+      "correct": true,
+      "citations": [
+        "POL-PAY-003#2"
+      ],
+      "invalid_citations": [],
+      "latency_s": 10.31,
+      "answer": "Selon la politique de paiement, les cartes de crédit bénéficient d’un paiement sans intérêts **jusqu’à 10 mensualités** ; au‑delà, des intérêts s’appliquent [POL-PAY-003 §2].\n\nLe nombre de paiements par carte de crédit qui dépassent ce seuil (c’est‑à‑dire > 10 mensualités) est de **341** d’après la base de données.",
+      "sql": "SELECT COUNT(*) AS credit_card_payments_exceeding_interest_free\nFROM order_payments\nWHERE payment_type = 'credit_card'\n  AND payment_installments > 10;",
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Selon la politique de commission, combien la marketplace a-t-elle gagné sur le chiffre d'affaires des articles en 2017 ?",
+      "route_gold": "both",
+      "route_pred": "both",
+      "route_ok": true,
+      "correct": false,
+      "citations": [
+        "POL-SEL-005#1"
+      ],
+      "invalid_citations": [],
+      "latency_s": 2.67,
+      "answer": "La commission de 16 % appliquée aux prix des articles vendus en 2017 représente **R$ 954 016,91** de chiffre d’affaires pour la marketplace (données issues de la base : 954016.91 BRL) [POL-SEL-005 §1].",
+      "sql": "SELECT \n    ROUND(SUM(oi.price) * 0.16, 2) AS marketplace_commission_2017\nFROM orders AS o\nJOIN order_items AS oi\n    ON o.order_id = oi.order_id\nWHERE strftime('%Y', o.order_purchase_timestamp) = '2017'\n  AND o.order_delivered_customer_date IS NOT NULL;",
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Combien d'avis avec une note de 2 ou moins auraient dû déclencher un ticket au service client selon la politique ?",
+      "route_gold": "both",
+      "route_pred": "both",
+      "route_ok": true,
+      "correct": true,
+      "citations": [
+        "POL-REV-006#4"
+      ],
+      "invalid_citations": [],
+      "latency_s": 7.68,
+      "answer": "Selon la politique des avis clients, tout avis avec une note ≤ 2 doit automatiquement ouvrir un ticket au service client ([POL-REV-006 §4]).  \n\nLe nombre d’avis dans la base de données répondant à ce critère est de **14 575** (extrait du résultat SQL).  \n\nDonc, **14 575 avis** auraient dû déclencher un ticket au service client.",
+      "sql": "SELECT COUNT(*) AS nb_avis_note_≤2\nFROM order_reviews\nWHERE review_score <= 2;",
+      "cit_recall": 1.0,
+      "cit_precision": 1.0,
+      "faithfulness": {
+        "score": 5,
+        "unsupported": []
+      }
+    },
+    {
+      "question": "Bonjour, que sais-tu faire ?",
+      "route_gold": "general",
+      "route_pred": "general",
+      "route_ok": true,
+      "correct": true,
+      "citations": [],
+      "invalid_citations": [],
+      "latency_s": 0.91,
+      "answer": "Bonjour ! Je peux répondre à vos questions sur les commandes, les produits, les vendeurs, les clients, les paiements et les avis de la plateforme Olist (2016‑2018). Je peux aussi vous renseigner sur les politiques du marketplace (retours, expédition, paiement, annulation, avis, confidentialité, promotions, service client, etc.). Si votre demande sort de ce cadre, je vous proposerai un exemple de question pertinente.",
+      "sql": null
+    }
+  ]
+}
