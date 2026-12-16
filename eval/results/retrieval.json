@@ -14,7 +14,7 @@
       "ndcg@3": 0.7143,
       "ndcg@5": 0.7762,
       "mrr": 0.7342,
-      "latency_ms": 0.28,
+      "latency_ms": 0.13,
       "name": "bm25"
     },
     "failures": [
@@ -247,7 +247,7 @@
       "ndcg@3": 0.7791,
       "ndcg@5": 0.8031,
       "mrr": 0.7698,
-      "latency_ms": 0.65,
+      "latency_ms": 0.54,
       "name": "tfidf"
     },
     "failures": [
@@ -457,7 +457,7 @@
       "ndcg@3": 0.7718,
       "ndcg@5": 0.7912,
       "mrr": 0.7646,
-      "latency_ms": 14.33,
+      "latency_ms": 13.74,
       "name": "dense"
     },
     "failures": [
@@ -679,7 +679,7 @@
       "ndcg@3": 0.8157,
       "ndcg@5": 0.8417,
       "mrr": 0.8127,
-      "latency_ms": 0.83,
+      "latency_ms": 0.66,
       "name": "hybrid(bm25+tfidf)"
     },
     "failures": [
@@ -857,7 +857,7 @@
       "ndcg@3": 0.8548,
       "ndcg@5": 0.8782,
       "mrr": 0.8542,
-      "latency_ms": 15.6,
+      "latency_ms": 15.61,
       "name": "hybrid(bm25+dense)"
     },
     "failures": [
@@ -993,6 +993,136 @@
           "POL-CAN-004#1",
           "POL-SAC-009#4",
           "POL-SAC-009#5"
+        ]
+      }
+    ]
+  },
+  "rerank_bm25": {
+    "metrics": {
+      "recall@1": 0.875,
+      "recall@3": 0.9688,
+      "recall@5": 0.9688,
+      "precision@1": 0.9167,
+      "precision@3": 0.3472,
+      "precision@5": 0.2083,
+      "hit@1": 0.9167,
+      "hit@3": 0.9792,
+      "hit@5": 0.9792,
+      "ndcg@1": 0.9167,
+      "ndcg@3": 0.9436,
+      "ndcg@5": 0.9436,
+      "mrr": 0.9444,
+      "latency_ms": 329.33,
+      "name": "rerank(bm25)"
+    },
+    "failures": [
+      {
+        "question": "Combien de temps ai-je pour changer d'avis après avoir reçu mon colis ?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-SAC-009#2",
+          "POL-SHP-002#5",
+          "POL-RET-001#2"
+        ]
+      },
+      {
+        "question": "Qui paie les frais pour renvoyer un article reçu cassé ?",
+        "relevant": [
+          "POL-RET-001#5"
+        ],
+        "top3": [
+          "POL-RET-001#7",
+          "POL-RET-001#5",
+          "POL-SHP-002#3"
+        ]
+      },
+      {
+        "question": "Combien de temps a-t-on pour laisser une évaluation ?",
+        "relevant": [
+          "POL-REV-006#2"
+        ],
+        "top3": [
+          "POL-REV-006#5",
+          "POL-REV-006#2",
+          "POL-PRV-007#4"
+        ]
+      },
+      {
+        "question": "What is the return window after delivery?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-CAN-004#1",
+          "POL-CAN-004#4",
+          "POL-REV-006#1"
+        ]
+      }
+    ]
+  },
+  "rerank": {
+    "metrics": {
+      "recall@1": 0.875,
+      "recall@3": 0.9271,
+      "recall@5": 0.9792,
+      "precision@1": 0.9167,
+      "precision@3": 0.3333,
+      "precision@5": 0.2125,
+      "hit@1": 0.9167,
+      "hit@3": 0.9375,
+      "hit@5": 0.9792,
+      "ndcg@1": 0.9167,
+      "ndcg@3": 0.9174,
+      "ndcg@5": 0.9393,
+      "mrr": 0.933,
+      "latency_ms": 383.71,
+      "name": "rerank(hybrid(bm25+dense))"
+    },
+    "failures": [
+      {
+        "question": "Combien de temps ai-je pour changer d'avis après avoir reçu mon colis ?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-SAC-009#2",
+          "POL-PAY-003#3",
+          "POL-SHP-002#5"
+        ]
+      },
+      {
+        "question": "Qui paie les frais pour renvoyer un article reçu cassé ?",
+        "relevant": [
+          "POL-RET-001#5"
+        ],
+        "top3": [
+          "POL-RET-001#7",
+          "POL-SEL-005#4",
+          "POL-RET-001#5"
+        ]
+      },
+      {
+        "question": "Combien de temps a-t-on pour laisser une évaluation ?",
+        "relevant": [
+          "POL-REV-006#2"
+        ],
+        "top3": [
+          "POL-SAC-009#3",
+          "POL-SAC-009#2",
+          "POL-SEL-005#3"
+        ]
+      },
+      {
+        "question": "What is the return window after delivery?",
+        "relevant": [
+          "POL-RET-001#2"
+        ],
+        "top3": [
+          "POL-RET-001#6",
+          "POL-CAN-004#1",
+          "POL-CAN-004#4"
         ]
       }
     ]
