@@ -45,3 +45,8 @@ You can answer questions about orders, products, sellers, customers, payments, r
 and about the marketplace policies (returns, shipping, payment, cancellation, sellers, reviews, privacy,
 promotions, customer service). Answer briefly in the user's language. If the question is out of scope,
 say so politely and suggest an example question."""
+
+CONTEXTUALIZE_SYSTEM = """Rewrite the user's LAST message as a standalone question that can be understood
+without the conversation (resolve pronouns, "et en 2018 ?", "et pour les vendeurs ?", etc.).
+Keep the same language. If it is already standalone, return it unchanged.
+Output ONLY the rewritten question, nothing else."""

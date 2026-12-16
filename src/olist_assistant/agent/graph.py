@@ -16,11 +16,15 @@
 """
 from __future__ import annotations
 
+import operator
 import re
 import time
-from typing import Any, Literal, TypedDict
+import uuid
+from collections.abc import Iterator
+from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from olist_assistant.agent import prompts
@@ -34,7 +38,9 @@ CITATION_RE = re.compile(r"\[(POL-[A-Z]{3}-\d{3})\s*§\s*(\d+(?:\.\d+)?)\]")
 
 class AgentState(TypedDict, total=False):
     question: str
-    history: list[tuple[str, str]]
+    # conversation memory: appended by `synthesize`, persisted per thread by the checkpointer
+    history: Annotated[list[tuple[str, str]], operator.add]
+    standalone: str  # follow-up question rewritten as a standalone question
     route: str
     route_reason: str
     policy_hits: list[dict]
@@ -60,6 +66,17 @@ def extract_sql(text: str) -> str:
         return m.group(1).strip()
     m = re.search(r"\b(WITH|SELECT)\b.*", text, re.DOTALL | re.IGNORECASE)
     return m.group(0).strip() if m else text.strip()
+
+
+def _q(state: AgentState) -> str:
+    """Question used for routing / retrieval / SQL: the standalone rewrite if any."""
+    return state.get("standalone") or state["question"]
+
+
+# Per-turn fields reset at the start of every question (the checkpointer keeps the rest).
+_TURN_RESET = {"standalone": "", "route": "", "route_reason": "", "policy_hits": [], "sql": "",
+               "sql_result": {}, "sql_attempts": [], "answer": "", "citations": [],
+               "invalid_citations": [], "trace": []}
 
 
 def _history_block(state: AgentState) -> str:
@@ -107,19 +124,30 @@ class OlistAgent:
         return self._schema_cache
 
     # ------------------------------------------------------------------ nodes
+    def node_contextualize(self, state: AgentState) -> AgentState:
+        """Rewrite a follow-up ("et en 2018 ?") as a standalone question. No LLM call without history."""
+        if not state.get("history"):
+            return {"standalone": state["question"]}
+        t0 = time.perf_counter()
+        msgs = [SystemMessage(prompts.CONTEXTUALIZE_SYSTEM),
+                HumanMessage(_history_block(state) + "Last message: " + state["question"])]
+        try:
+            standalone = _text(self.fast_llm.invoke(msgs)).strip().strip('"') or state["question"]
+        except Exception:  # noqa: BLE001 - never block the answer on the rewrite
+            standalone = state["question"]
+        return {"standalone": standalone,
+                "trace": _log(state, "contextualize", t0, standalone=standalone)}
+
     def node_router(self, state: AgentState) -> AgentState:
         t0 = time.perf_counter()
         llm = self.fast_llm if self.router == "llm" else None
-        d = route_question(state["question"], kind=self.router, llm=llm, history=_history_block(state))
+        d = route_question(_q(state), kind=self.router, llm=llm)
         return {"route": d.route, "route_reason": d.reason,
                 "trace": _log(state, "router", t0, route=d.route, router=d.router, reason=d.reason)}
 
     def node_retrieve_docs(self, state: AgentState) -> AgentState:
         t0 = time.perf_counter()
-        query = state["question"]
-        if state.get("history"):
-            query = state["history"][-1][0] + " " + query  # light query expansion for follow-ups
-        hits = self.backend.search_policies(query, k=self.k_docs)
+        hits = self.backend.search_policies(_q(state), k=self.k_docs)
         return {"policy_hits": hits,
                 "trace": _log(state, "retrieve_docs", t0, citations=[h["citation"] for h in hits])}
 
@@ -138,7 +166,7 @@ class OlistAgent:
         msgs = [
             SystemMessage(prompts.SQL_SYSTEM.format(schema=self.schema)),
             HumanMessage(prompts.SQL_USER.format(
-                history=_history_block(state), question=state["question"],
+                history=_history_block(state), question=_q(state),
                 policy_context=policy_ctx, previous_error=prev)),
         ]
         sql = extract_sql(_text(self.llm.invoke(msgs)))
@@ -160,6 +188,7 @@ class OlistAgent:
                     HumanMessage(_history_block(state) + state["question"])]
             answer = _text(self.llm.invoke(msgs))
             return {"answer": answer, "citations": [], "invalid_citations": [],
+                    "history": [(state["question"], answer)],
                     "trace": _log(state, "synthesize", t0)}
 
         context = build_context(state)
@@ -168,6 +197,7 @@ class OlistAgent:
         answer = _text(self.llm.invoke(msgs))
         citations, invalid = check_citations(answer, state.get("policy_hits", []))
         return {"answer": answer, "citations": citations, "invalid_citations": invalid,
+                "history": [(state["question"], answer)],
                 "trace": _log(state, "synthesize", t0, citations=[c["citation"] for c in citations],
                               invalid=invalid)}
 
@@ -188,30 +218,57 @@ class OlistAgent:
 
     def _build(self):
         g = StateGraph(AgentState)
+        g.add_node("contextualize", self.node_contextualize)
         g.add_node("router", self.node_router)
         g.add_node("retrieve_docs", self.node_retrieve_docs)
         g.add_node("generate_sql", self.node_generate_sql)
         g.add_node("execute_sql", self.node_execute_sql)
         g.add_node("synthesize", self.node_synthesize)
-        g.add_edge(START, "router")
+        g.add_edge(START, "contextualize")
+        g.add_edge("contextualize", "router")
         g.add_conditional_edges("router", self.after_router)
         g.add_conditional_edges("retrieve_docs", self.after_docs)
         g.add_edge("generate_sql", "execute_sql")
         g.add_conditional_edges("execute_sql", self.after_execute)
         g.add_edge("synthesize", END)
-        return g.compile()
+        # The checkpointer keeps each conversation's state (memory) under its thread_id.
+        return g.compile(checkpointer=InMemorySaver())
 
     # ------------------------------------------------------------------ api
+    def _start(self, question: str, history, thread_id: str | None) -> tuple[dict, dict]:
+        config = {"configurable": {"thread_id": thread_id or f"tmp-{uuid.uuid4()}"}}
+        state: dict = {"question": question, **_TURN_RESET}
+        if history:  # explicit history (CLI / evaluation) is appended to the thread's memory
+            state["history"] = list(history)
+        return state, config
+
     def ask(self, question: str, history: list[tuple[str, str]] | None = None,
-            route: str | None = None) -> AgentState:
-        """Run the graph. ``route`` forces a route (skips the router), useful for evaluation."""
-        state: AgentState = {"question": question, "history": history or [], "trace": []}
+            route: str | None = None, thread_id: str | None = None) -> AgentState:
+        """Run the graph for one question.
+
+        - ``thread_id``: conversation id; the LangGraph checkpointer remembers previous turns.
+        - ``history``: optional explicit history (when no thread is used).
+        - ``route``: force a route (skips contextualisation and routing), useful for evaluation.
+        """
         if route:
-            state.update(route=route, route_reason="forced")
-            nxt = self.after_router(state)
-            # run the sub-graph manually from the forced entry point
-            return self._run_from(nxt, state)
-        return self.graph.invoke(state)
+            state: AgentState = {"question": question, "history": list(history or []), "trace": [],
+                                 "route": route, "route_reason": "forced"}
+            return self._run_from(self.after_router(state), state)
+        state, config = self._start(question, history, thread_id)
+        return self.graph.invoke(state, config)
+
+    def stream(self, question: str, thread_id: str | None = None,
+               history: list[tuple[str, str]] | None = None) -> Iterator[tuple[str, dict]]:
+        """Yield ``(node_name, update)`` as each node finishes, then ``("__end__", final_state)``."""
+        state, config = self._start(question, history, thread_id)
+        for chunk in self.graph.stream(state, config, stream_mode="updates"):
+            for node, update in chunk.items():
+                yield node, update or {}
+        yield "__end__", self.graph.get_state(config).values
+
+    def history(self, thread_id: str) -> list[tuple[str, str]]:
+        values = self.graph.get_state({"configurable": {"thread_id": thread_id}}).values
+        return [tuple(t) for t in values.get("history", [])]
 
     def _run_from(self, node: str, state: AgentState) -> AgentState:
         nodes = {"retrieve_docs": (self.node_retrieve_docs, self.after_docs),

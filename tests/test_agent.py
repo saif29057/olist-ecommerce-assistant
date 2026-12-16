@@ -80,3 +80,29 @@ def test_classifier_router_trains_on_demand():
     from olist_assistant.agent.router import classifier_route
     d = classifier_route("Combien de commandes ont été passées en 2016 ?")
     assert d.router == "classifier" and d.route == "sql"
+
+
+def test_conversation_memory_and_followup_rewrite():
+    llm = fake('{"route": "docs", "reason": "policy"}',
+               "Vous avez 7 jours [POL-RET-001 §2].",
+               "Quel est le délai pour retourner un produit défectueux ?",   # contextualize
+               '{"route": "docs", "reason": "policy"}',
+               "30 ou 90 jours [POL-RET-001 §3].")
+    agent = OlistAgent(llm=llm, backend=DirectBackend())
+    first = agent.ask("Combien de jours pour me rétracter ?", thread_id="t1")
+    assert "standalone" not in [t["step"] for t in first["trace"]]
+    second = agent.ask("Et si le produit est défectueux ?", thread_id="t1")
+    assert second["standalone"].startswith("Quel est le délai")
+    assert [t["step"] for t in second["trace"]][0] == "contextualize"
+    assert any(h["doc_id"] == "POL-RET-001" for h in second["policy_hits"])
+    assert len(agent.history("t1")) == 2
+    # per-turn fields are reset between turns
+    assert second["citations"][0]["citation"] == "POL-RET-001 §3"
+
+
+def test_stream_yields_each_node():
+    llm = fake('{"route": "docs", "reason": "policy"}', "Réponse [POL-PAY-003 §2].")
+    agent = OlistAgent(llm=llm, backend=DirectBackend())
+    events = list(agent.stream("Combien de mensualités sans intérêts ?", thread_id="s1"))
+    assert [n for n, _ in events] == ["contextualize", "router", "retrieve_docs", "synthesize", "__end__"]
+    assert events[-1][1]["answer"].startswith("Réponse")

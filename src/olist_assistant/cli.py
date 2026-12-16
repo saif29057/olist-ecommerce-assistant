@@ -14,17 +14,18 @@ def main() -> None:
     p.add_argument("--trace", action="store_true", help="print the graph trace")
     a = p.parse_args()
     agent = OlistAgent(router=a.router)
-    history: list[tuple[str, str]] = []
+    thread = "cli"  # the LangGraph checkpointer keeps the conversation memory
     questions = [a.question] if a.question else iter(lambda: input("\nVous> "), "exit")
     for q in questions:
-        out = agent.ask(q, history=history)
+        out = agent.ask(q, thread_id=thread)
+        if out.get("standalone") and out["standalone"] != q:
+            print(f"[question reformulée] {out['standalone']}")
         print(f"\n[route: {out['route']}]")
         if out.get("sql"):
             print(f"[SQL] {out['sql']}")
         print(out["answer"])
         if a.trace:
             print(json.dumps(out["trace"], indent=2, ensure_ascii=False))
-        history.append((q, out["answer"]))
 
 
 if __name__ == "__main__":
