@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sys
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,14 @@ EXAMPLES = [
     "Quel est le taux de commission et combien la marketplace a-t-elle gagné en 2017 ?",
     "Quelle est la note moyenne des commandes livrées en retard comparée à celles à l'heure ?",
 ]
+STEP_LABEL = {
+    "contextualize": "🔁 Reformulation de la question de suivi",
+    "router": "🧭 Routage",
+    "retrieve_docs": "📄 Recherche dans les politiques",
+    "generate_sql": "✍️ Génération de la requête SQL",
+    "execute_sql": "🗄️ Exécution SQL (lecture seule)",
+    "synthesize": "💬 Rédaction de la réponse citée",
+}
 ROUTE_BADGE = {"sql": "🗄️ SQL", "docs": "📄 Politiques", "both": "🔀 SQL + Politiques", "general": "💬 Général"}
 KEY_ENV = {"groq": "GROQ_API_KEY", "openai": "OPENAI_API_KEY", "google_genai": "GOOGLE_API_KEY",
            "anthropic": "ANTHROPIC_API_KEY", "mistralai": "MISTRAL_API_KEY"}
@@ -46,6 +55,7 @@ with st.sidebar:
                                 help="mcp = les outils sont appelés via le serveur MCP (stdio)")
     if st.button("🗑️ Nouvelle conversation"):
         st.session_state.messages = []
+        st.session_state.thread_id = str(uuid.uuid4())
     if not settings.db_path.exists():
         st.error("Base SQLite absente : lancez `python scripts/download_data.py` puis "
                  "`python -m olist_assistant.db.loader`.")
@@ -131,13 +141,29 @@ with tab_chat:
                         out = ask_react(question, agent=get_react(backend_kind))
                         msg = {"role": "assistant", "content": out["answer"], "tool_calls": out["tool_calls"]}
                     else:
-                        msgs = st.session_state.messages[:-1]
-                        history = [(msgs[i]["content"], msgs[i + 1]["content"])
-                                   for i in range(0, len(msgs) - 1, 2)
-                                   if msgs[i]["role"] == "user" and msgs[i + 1]["role"] == "assistant"]
-                        out = get_agent(router, backend_kind).ask(question, history=history)
+                        st.session_state.setdefault("thread_id", str(uuid.uuid4()))
+                        out = None
+                        with st.status("L'agent travaille…", expanded=True) as status:
+                            for node, upd in get_agent(router, backend_kind).stream(
+                                    question, thread_id=st.session_state.thread_id):
+                                if node == "__end__":
+                                    out = upd
+                                    break
+                                detail = ""
+                                if node == "contextualize" and upd.get("standalone") not in (None, question):
+                                    detail = f" → *{upd['standalone']}*"
+                                elif node == "router":
+                                    detail = f" → **{ROUTE_BADGE.get(upd.get('route'), upd.get('route'))}**"
+                                elif node == "retrieve_docs":
+                                    detail = " → " + ", ".join(h["citation"] for h in upd.get("policy_hits", []))
+                                elif node == "execute_sql":
+                                    res = upd.get("sql_result", {})
+                                    detail = f" → ⚠️ {res['error']}" if res.get("error") else f" → {len(res.get('rows', []))} ligne(s)"
+                                if node != "contextualize" or detail:
+                                    st.write(STEP_LABEL.get(node, node) + detail)
+                            status.update(label="Terminé", state="complete", expanded=False)
                         msg = {"role": "assistant", "content": out["answer"],
-                               **{k: out.get(k) for k in ("route", "route_reason", "sql", "sql_result",
+                               **{k: out.get(k) for k in ("route", "route_reason", "standalone", "sql", "sql_result",
                                                           "sql_attempts", "citations", "invalid_citations", "trace")}}
                 except Exception as exc:  # noqa: BLE001
                     msg = {"role": "assistant", "content": f"⚠️ Erreur : `{type(exc).__name__}: {exc}`\n\n"
