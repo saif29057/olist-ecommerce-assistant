@@ -2,12 +2,13 @@
 
 ## 1. Flux d'une question
 
+0. **contextualize** : si la conversation a un historique, le petit modèle réécrit la question de suivi en question autonome (« Et en 2018 ? » → « Combien de commandes ont été passées en 2018 ? »). Sans historique, aucun appel LLM. L'historique est conservé par le **checkpointer** LangGraph (`InMemorySaver`), une conversation par `thread_id` (CLI, onglet Streamlit).
 1. **router** : décide `sql`, `docs`, `both` ou `general`.
    - `ROUTER=llm` : petit modèle rapide (`LLM_FAST_MODEL`) avec un prompt zero-shot qui renvoie du JSON ; en cas d'échec → classifieur → mots-clés.
    - `ROUTER=classifier` : TF-IDF (mots + n-grammes de caractères) + régression logistique, entraîné sur `eval/datasets/router_train.jsonl` (< 1 s, ~7 ms par question).
    - `ROUTER=keyword` : expressions régulières (baseline).
-2. **retrieve_docs** (`docs`, `both`) : `search_policies` renvoie les k=4 passages les plus pertinents avec leurs métadonnées. Pour une question de suivi, la question précédente est ajoutée à la requête.
-3. **generate_sql** (`sql`, `both`) : le grand modèle reçoit le schéma documenté (`explain_schema`), l'historique, et pour `both` les **règles métier récupérées** (ce qui lui permet d'utiliser le seuil « plus de 7 jours » dans la requête).
+2. **retrieve_docs** (`docs`, `both`) : `search_policies` renvoie les k=4 passages les plus pertinents avec leurs métadonnées, à partir de la question reformulée.
+3. **generate_sql** (`sql`, `both`) : le grand modèle reçoit le schéma documenté (`explain_schema`), **3 exemples question/SQL** choisis dynamiquement (TF-IDF) parmi 20 paires vérifiées (`db/sql_examples.jsonl`, aucune n'est une question du benchmark), l'historique, et pour `both` les **règles métier récupérées** (ce qui lui permet d'utiliser le seuil « plus de 7 jours » dans la requête).
 4. **execute_sql** : `run_sql` en lecture seule. En cas d'erreur, l'erreur est renvoyée au modèle qui corrige la requête (jusqu'à 3 tentatives).
 5. **synthesize** : réponse générée uniquement à partir du CONTEXTE (résultats SQL + passages). Le modèle doit citer `[POL-XXX-000 §n]`. Les citations sont **vérifiées** : celles qui ne correspondent à aucun passage récupéré sont signalées comme invalides (affichées dans l'UI et comptées dans le benchmark).
 
@@ -23,6 +24,7 @@
 | Caractères | TF-IDF n-grammes de caractères 3-5 | tolérant aux variantes morphologiques et fautes |
 | Dense | `paraphrase-multilingual-MiniLM-L12-v2` (sentence-transformers), cache `.npy` | sémantique multilingue FR/EN/PT |
 | Fusion | Reciprocal Rank Fusion (k=60) | sans calibration de scores ; repli automatique BM25 + TF-IDF si le modèle dense est indisponible |
+| Re-ranking (défaut) | cross-encoder multilingue `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` sur les 15 meilleurs candidats BM25 | meilleur benchmark (Recall@1 0,875, MRR 0,944) ; repli sur le premier étage si le modèle est indisponible |
 
 ## 3. Sécurité de `run_sql`
 
@@ -54,3 +56,10 @@ Point d'attention : sur le transport stdio, **rien ne doit être écrit sur stdo
 | Robustesse | auto-correction SQL bornée | dépend du modèle |
 
 Le workflow est le mode par défaut ; l'agent ReAct sert de comparaison et démontre le tool calling natif.
+
+## 6. Exécution et exploitation
+
+- **Streaming** : `OlistAgent.stream()` renvoie les mises à jour nœud par nœud (`stream_mode="updates"`) ; l'interface les affiche en direct dans un `st.status`.
+- **Cache LLM** : `SQLiteCache` de LangChain (`data/llm_cache.sqlite`, désactivable avec `LLM_CACHE=0`). Une question déjà posée ne consomme plus de quota ; les benchmarks le désactivent par défaut.
+- **CI** : GitHub Actions (ruff, construction de la base, tests, benchmarks hors ligne) à chaque push.
+- **Docker** : `docker compose up` construit la base et entraîne le routeur au premier démarrage ; profil `mcp` pour le serveur MCP en HTTP.

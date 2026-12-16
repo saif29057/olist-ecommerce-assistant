@@ -39,10 +39,10 @@ Neuf politiques rédigées pour le projet (`policies/*.md`), cohérentes avec le
 
 Voir `docs/architecture.md` pour le détail. Résumé :
 
-- **LangGraph** : `router → (retrieve_docs) → (generate_sql → execute_sql ↺) → synthesize`.
+- **LangGraph** : `contextualize → router → (retrieve_docs) → (generate_sql → execute_sql ↺) → synthesize`, avec un **checkpointer** qui garde l'historique de chaque conversation.
 - **Outils** (`run_sql`, `search_policies`, `explain_schema`) exposés par un **serveur MCP** et utilisables par l'agent en direct ou via MCP.
 - **LLM** interchangeable via `init_chat_model` (Groq par défaut : `openai/gpt-oss-120b` pour la génération, `openai/gpt-oss-20b` pour le routage et le juge).
-- **Interface** Streamlit.
+- **Interface** Streamlit (étapes du graphe affichées en direct), **CI** GitHub Actions et **Docker**.
 
 ### 3.1 Choix de conception
 1. **Graphe explicite plutôt qu'un agent libre** : moins d'appels LLM, comportement reproductible, trace exploitable pour la démonstration et le débogage. Un agent ReAct est fourni à titre de comparaison.
@@ -50,6 +50,9 @@ Voir `docs/architecture.md` pour le détail. Résumé :
 3. **Citations vérifiées** : une citation produite par le LLM n'est acceptée que si elle correspond à un passage effectivement récupéré.
 4. **Auto-correction SQL** : l'erreur SQLite est renvoyée au modèle (3 tentatives max).
 5. **Sécurité** : lecture seule garantie au niveau du moteur (pas seulement par le prompt).
+6. **Mémoire de conversation** : un nœud `contextualize` réécrit les questions de suivi en questions autonomes avant le routage. Ainsi le routeur, la recherche et le SQL travaillent sur une question complète, et aucun appel LLM supplémentaire n'est fait au premier tour.
+7. **Few-shot dynamique** : pour le SQL, les 3 exemples les plus proches de la question (TF-IDF) sont tirés de 20 paires vérifiées, distinctes des questions du benchmark (similarité maximale 0,65 avec une question d'évaluation).
+8. **Cache LLM** : `SQLiteCache` de LangChain. Il rend la démonstration plus rapide et préserve le quota gratuit ; il est désactivé pendant les benchmarks.
 
 ## 4. Composant « small model » : routeur entraîné
 
@@ -79,9 +82,13 @@ Les questions de récupération sont volontairement **paraphrasées** (« change
 | TF-IDF caractères | 0.625 | 0.885 | 0.938 | 0.770 | 0.803 |
 | Dense multilingue (`paraphrase-multilingual-MiniLM-L12-v2`) | 0.615 | 0.865 | 0.906 | 0.765 | 0.791 |
 | Hybride BM25 + TF-IDF (RRF, repli hors ligne) | 0.698 | 0.885 | 0.948 | 0.813 | 0.842 |
-| **Hybride BM25 + dense (RRF, configuration par défaut)** | **0.729** | **0.917** | **0.969** | **0.854** | **0.878** |
+| Hybride BM25 + dense (RRF) | 0.729 | 0.917 | 0.969 | 0.854 | 0.878 |
+| **BM25 + re-ranking cross-encoder (configuration par défaut)** | **0.875** | **0.969** | 0.969 | **0.944** | **0.944** |
+| Hybride BM25 + dense + re-ranking | 0.875 | 0.927 | **0.979** | 0.933 | 0.939 |
 
 Analyse : seule, la recherche dense n'est pas meilleure que les méthodes lexicales sur ce petit corpus très spécialisé (termes métier : boleto, voucher, R$). En revanche, la fusion RRF BM25 + dense est la meilleure configuration sur toutes les métriques (Recall@1 +13,5 points par rapport à BM25, MRR 0,854) : les deux familles de méthodes se trompent sur des questions différentes (lexical : paraphrases comme « changer d'avis » ; dense : termes techniques exacts). La racinisation Snowball a corrigé un échec observé (« rétracter » ≠ « rétractation »). Coût : ~15 ms par requête pour l'encodage de la question sur CPU.
+
+**Re-ranking.** Un cross-encoder multilingue (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, entraîné sur mMARCO) re-classe les 15 meilleurs candidats du premier étage en lisant la question et le passage ensemble. C'est le plus grand gain mesuré : Recall@1 de 0,594 à 0,875 sur BM25 (+28 points) et MRR de 0,734 à 0,944. Le premier étage n'a plus besoin d'être très précis, seulement d'avoir un bon rappel@15 : BM25 seul suffit, et l'hybride dense n'apporte plus rien en tête de liste (Recall@1 identique, MRR légèrement inférieur). Nous avons donc choisi `rerank_bm25` par défaut, qui évite aussi de charger le modèle d'embeddings. Coût : ~330 ms par requête sur CPU, acceptable face aux secondes de génération LLM.
 
 ### 5.3 Résultats — routage
 
@@ -111,6 +118,17 @@ Analyse des erreurs : la plupart sont des **ambiguïtés d'interprétation** plu
 
 Conclusion : un modèle de 27 B paramètres égale le 120 B sur ce schéma bien documenté, avec une latence plus faible ; la documentation du schéma (`explain_schema`) dans le prompt compte davantage que la taille du modèle.
 
+**Few-shot dynamique.** Même protocole, avec 3 exemples question/SQL choisis par similarité TF-IDF parmi 20 paires vérifiées (aucune n'est une question du benchmark).
+
+| configuration | exactitude stricte | facile / moyen / difficile | latence | exactitude après revue manuelle |
+|---|---|---|---|---|
+| gpt-oss-120b, zero-shot | 0.875 | 15/17 · 9/11 · 4/4 | 5,7 s | 32/32 |
+| gpt-oss-120b, 3-shot | 0.844 | 15/17 · 9/11 · 3/4 | 5,2 s | 32/32 |
+| qwen3.8-27b, zero-shot | 0.875 | 16/17 · 8/11 · 4/4 | 4,8 s | 31/32 |
+| **qwen3.8-27b, 3-shot** | **0.969** | 16/17 · 11/11 · 4/4 | 4,7 s | 32/32 |
+
+Chaque échec a été relu et classé en *format*, *ambiguïté* ou *erreur réelle* (`eval/results/text2sql_review.md`). Les exemples alignent surtout les **conventions** (agrégation par commande, filtres de date) : ils corrigent la seule vraie erreur (Qwen, panier moyen) et réduisent les écarts d'interprétation de Qwen. Pour gpt-oss-120b, qui ne faisait déjà aucune erreur réelle, l'effet est neutre (deux écarts de format en plus, un en moins côté ambiguïté). Le few-shot est activé par défaut (`SQL_FEW_SHOT=3`).
+
 ### 5.5 Résultats — réponses de bout en bout
 
 Routeur classifieur, génération `gpt-oss-120b`, juge `gpt-oss-120b` (15 questions), après correction du bug de citations décrit ci-dessous.
@@ -139,19 +157,31 @@ Les deux réponses « fausses » (route `both`) viennent d'une lecture **plus fi
 
 Ces écarts montrent que les questions mixtes sont les plus difficiles à évaluer automatiquement : plusieurs réponses peuvent être justifiables selon la façon dont on combine les règles. Le juge de fidélité (5/5) confirme que les réponses restent ancrées dans le contexte.
 
+### 5.6 Vérifications manuelles avec le vrai LLM
+
+En plus des benchmarks, des conversations complètes ont été vérifiées dans la CLI et dans l'interface (captures dans `docs/img/`) :
+- « Combien de commandes ont été passées en 2017 ? » → 45 101, puis « Et en 2018 ? » → 54 011 (question reformulée par `contextualize`) ;
+- question mixte sur les retards de plus de 7 jours → 3 345 commandes avec `[POL-SHP-002 §5]`, puis « Et avec plus de 15 jours de retard ? » → 1 384.
+
 Note : le palier gratuit de Groq limite chaque modèle à 100 requêtes par jour ; les scripts disposent de `--sleep`, `--resume` (reprise des seules questions en erreur) et `--rescore` (recalcul sans appel LLM).
 
 ## 6. Tests et qualité logicielle
 
-~40 tests pytest sans appel LLM (modèles factices de LangChain) : sécurité SQL, métadonnées, retrievers, serveur MCP réellement lancé en stdio, chemins du graphe (y compris l'auto-correction SQL), agent ReAct, métriques, rendu Streamlit (`AppTest`).
+43 tests pytest sans appel LLM (modèles factices de LangChain) : sécurité SQL, exemples few-shot, métadonnées, retrievers et re-ranking, serveur MCP réellement lancé en stdio, chemins du graphe (y compris l'auto-correction SQL, la mémoire de conversation et le streaming), agent ReAct, métriques, rendu Streamlit (`AppTest`). Le code est vérifié par `ruff`.
+
+- **Intégration continue** : GitHub Actions installe PyTorch CPU et les dépendances, télécharge les données (mises en cache), construit la base, puis lance `ruff`, les tests et les benchmarks hors ligne à chaque push.
+- **Docker** : `docker compose up` lance l'interface ; au premier démarrage, le conteneur construit la base et entraîne le routeur. Un profil `mcp` démarre le serveur MCP en HTTP (streamable-http).
+- **Historique Git** : développement incrémental, un commit par étape (données, RAG, SQL, MCP, graphe, évaluation, interface, améliorations).
 
 ## 7. Limites et perspectives
 
-- Politiques fictives et peu nombreuses (50 passages) : le corpus de récupération est petit ; un corpus plus grand rendrait la recherche dense et le re-ranking plus utiles.
+- Politiques fictives et peu nombreuses (50 passages) : le corpus de récupération est petit ; un corpus plus grand rendrait la recherche dense plus utile et les écarts entre méthodes plus significatifs.
 - Le juge de fidélité est un LLM : biais possibles ; une annotation humaine d'un échantillon permettrait de le calibrer.
 - Text-to-SQL : pas de sélection de schéma (le schéma complet tient dans le contexte) ; avec une base plus grande, il faudrait récupérer les tables pertinentes.
-- Pistes : re-ranking cross-encoder, fine-tuning LoRA Text-to-SQL, évaluation sur Spider, mémoire de conversation persistante (checkpointer LangGraph), authentification et journalisation des requêtes.
+- La mémoire de conversation est en mémoire vive (`InMemorySaver`) : elle disparaît au redémarrage ; un checkpointer SQLite ou Postgres la rendrait persistante.
+- Le palier gratuit de Groq (100 requêtes par jour et par modèle) limite la taille des évaluations avec LLM.
+- Pistes : fine-tuning LoRA d'un petit modèle Text-to-SQL, évaluation sur Spider, jeu d'évaluation annoté par plusieurs personnes, authentification et journalisation des requêtes, graphiques automatiques dans les réponses chiffrées.
 
 ## 8. Reproduction
 
-Voir le README : installation, `make setup`, `make test`, `make eval`, `make eval-llm`, `make app`.
+Voir le README : installation, `make setup`, `make test`, `make eval`, `make eval-llm`, `make app`, ou `docker compose up`.
