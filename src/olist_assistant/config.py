@@ -24,10 +24,11 @@ class Settings:
     db_path: Path = _path("OLIST_DB_PATH", "data/olist.db")
     raw_data_dir: Path = _path("OLIST_RAW_DIR", "data/raw")
     policies_dir: Path = _path("POLICIES_DIR", "policies")
-    retriever: str = os.getenv("RETRIEVER", "hybrid")
+    retriever: str = os.getenv("RETRIEVER", "rerank_bm25")
     embedding_model: str = os.getenv(
         "EMBEDDING_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     )
+    reranker_model: str = os.getenv("RERANKER_MODEL", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
     router: str = os.getenv("ROUTER", "llm")
     tool_backend: str = os.getenv("TOOL_BACKEND", "direct")
     sql_row_limit: int = int(os.getenv("SQL_ROW_LIMIT", "200"))

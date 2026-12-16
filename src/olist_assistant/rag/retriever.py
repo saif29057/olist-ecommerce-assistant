@@ -1,4 +1,5 @@
-"""Policy retrievers: BM25, TF-IDF, dense (sentence-transformers) and hybrid (RRF).
+"""Policy retrievers: BM25, TF-IDF, dense (sentence-transformers), hybrid (RRF) and
+cross-encoder re-ranking.
 
 All retrievers share the same interface ``search(query, k, filters) -> list[Hit]``
 so they can be benchmarked against each other (see ``eval/run_retrieval_eval.py``).
@@ -210,6 +211,29 @@ class HybridRetriever:
         return [Hit(docs[cid], s, i + 1) for i, (cid, s) in enumerate(best)]
 
 
+# --------------------------------------------------------------------------- re-ranking
+class RerankRetriever:
+    """Two-stage retrieval: a fast first stage (top-``n_candidates``) re-scored by a
+    multilingual cross-encoder that reads the question and the passage together."""
+
+    def __init__(self, base, model_name: str | None = None, n_candidates: int = 15):
+        from sentence_transformers import CrossEncoder
+
+        self.base = base
+        self.model_name = model_name or settings.reranker_model
+        self.n_candidates = n_candidates
+        self._model = CrossEncoder(self.model_name, max_length=384)
+        self.name = f"rerank({base.name})"
+
+    def search(self, query: str, k: int = 5, filters: dict | None = None) -> list[Hit]:
+        cands = self.base.search(query, k=self.n_candidates, filters=filters)
+        if not cands:
+            return []
+        scores = self._model.predict([(query, h.doc.page_content) for h in cands])
+        order = np.argsort(-np.asarray(scores))[:k]
+        return [Hit(cands[i].doc, float(scores[i]), r + 1) for r, i in enumerate(order)]
+
+
 # --------------------------------------------------------------------------- factory
 def _dense_or_none(docs):
     try:
@@ -235,6 +259,14 @@ def get_retriever(kind: str | None = None, policies_dir: str | None = None):
         return HybridRetriever(parts)
     if kind == "hybrid_lexical":
         return HybridRetriever([BM25Retriever(docs), TfidfRetriever(docs)])
+    if kind.startswith("rerank"):  # rerank = hybrid + cross-encoder; rerank_bm25 = bm25 + cross-encoder
+        base_kind = kind.split("_", 1)[1] if "_" in kind else "hybrid"
+        base = get_retriever(base_kind, policies_dir)
+        try:
+            return RerankRetriever(base)
+        except Exception as exc:  # noqa: BLE001 - model download may fail offline
+            log.warning("cross-encoder unavailable (%s); using %s without re-ranking", type(exc).__name__, base.name)
+            return base
     raise ValueError(f"Unknown retriever '{kind}'")
 
 
