@@ -5,8 +5,8 @@ import json
 import math
 import re
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 
 def load_jsonl(path: str | Path) -> list[dict]:
@@ -111,9 +111,9 @@ def macro_f1(y_true: list[str], y_pred: list[str]) -> float:
     labels = sorted(set(y_true) | set(y_pred))
     f1s = []
     for lab in labels:
-        tp = sum(t == lab and p == lab for t, p in zip(y_true, y_pred))
-        fp = sum(t != lab and p == lab for t, p in zip(y_true, y_pred))
-        fn = sum(t == lab and p != lab for t, p in zip(y_true, y_pred))
+        tp = sum(t == lab and p == lab for t, p in zip(y_true, y_pred, strict=False))
+        fp = sum(t != lab and p == lab for t, p in zip(y_true, y_pred, strict=False))
+        fn = sum(t == lab and p != lab for t, p in zip(y_true, y_pred, strict=False))
         prec = tp / (tp + fp) if tp + fp else 0.0
         rec = tp / (tp + fn) if tp + fn else 0.0
         f1s.append(2 * prec * rec / (prec + rec) if prec + rec else 0.0)

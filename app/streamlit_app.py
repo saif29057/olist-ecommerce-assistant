@@ -107,7 +107,7 @@ with tab_chat:
     if not st.session_state.messages:
         st.markdown("#### Posez une question sur les données Olist ou sur les politiques de la marketplace")
         cols = st.columns(len(EXAMPLES))
-        for c, ex in zip(cols, EXAMPLES):
+        for c, ex in zip(cols, EXAMPLES, strict=False):
             if c.button(ex, use_container_width=True):
                 st.session_state.pending = ex
                 st.rerun()

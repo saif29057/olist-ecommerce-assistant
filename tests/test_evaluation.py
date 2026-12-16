@@ -1,5 +1,4 @@
-from olist_assistant.evaluation import (execution_match, keyword_hit, macro_f1, ndcg_at_k,
-                                        recall_at_k, reciprocal_rank)
+from olist_assistant.evaluation import execution_match, keyword_hit, macro_f1, ndcg_at_k, recall_at_k, reciprocal_rank
 
 
 def test_retrieval_metrics():

@@ -38,10 +38,10 @@ def main():
             print(f"[warn] {kind}: {fallbacks}/{len(data)} decisions came from a fallback router")
         lat = (time.perf_counter() - t0) * 1000 / len(data)
         gold = [d["route"] for d in data]
-        acc = sum(p == g for p, g in zip(preds, gold)) / len(gold)
+        acc = sum(p == g for p, g in zip(preds, gold, strict=False)) / len(gold)
         f1 = macro_f1(gold, preds)
-        conf = {g: {p: sum(1 for x, y in zip(gold, preds) if x == g and y == p) for p in ROUTES} for g in ROUTES}
-        errors = [{"q": d["question"], "gold": g, "pred": p} for d, g, p in zip(data, gold, preds) if g != p]
+        conf = {g: {p: sum(1 for x, y in zip(gold, preds, strict=False) if x == g and y == p) for p in ROUTES} for g in ROUTES}
+        errors = [{"q": d["question"], "gold": g, "pred": p} for d, g, p in zip(data, gold, preds, strict=False) if g != p]
         results[kind] = {"accuracy": round(acc, 4), "macro_f1": round(f1, 4), "latency_ms": round(lat, 2),
                          "confusion": conf, "errors": errors, "fallbacks": fallbacks}
         md.append(f"| {kind} | {acc:.3f} | {f1:.3f} | {lat:.1f} |")

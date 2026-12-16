@@ -12,8 +12,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from olist_assistant.evaluation import (hit_at_k, load_jsonl, ndcg_at_k, precision_at_k,  # noqa: E402
-                                        recall_at_k, reciprocal_rank, write_results)
+from olist_assistant.evaluation import (  # noqa: E402
+    hit_at_k,
+    load_jsonl,
+    ndcg_at_k,
+    precision_at_k,
+    recall_at_k,
+    reciprocal_rank,
+    write_results,
+)
 from olist_assistant.rag.retriever import get_retriever  # noqa: E402
 
 KS = (1, 3, 5)
@@ -62,7 +69,7 @@ def main():
     cols = ["recall@1", "recall@3", "recall@5", "mrr", "ndcg@5", "hit@3", "latency_ms"]
     md = [f"## Retrieval benchmark ({len(data)} questions, {sum(len(d['relevant']) for d in data)} relevant passages)\n",
           "| retriever | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|"]
-    for kind, r in results.items():
+    for r in results.values():
         m = r["metrics"]
         md.append(f"| {m['name']} | " + " | ".join(f"{m[c]:.3f}" if c != "latency_ms" else f"{m[c]:.1f}" for c in cols) + " |")
     write_results("retrieval", results, "\n".join(md) + "\n")
