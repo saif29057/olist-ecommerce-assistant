@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -21,6 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+if "--cache" not in sys.argv:  # measure real LLM calls (and latency) unless asked otherwise
+    os.environ["LLM_CACHE"] = "0"
 
 from langchain_core.messages import HumanMessage, SystemMessage  # noqa: E402
 
@@ -55,6 +58,7 @@ def main():
     p.add_argument("--resume", action="store_true",
                    help="only re-run questions that failed with an API error in eval/results/answers.json")
     p.add_argument("--sleep", type=float, default=0.0, help="pause between questions (rate limits)")
+    p.add_argument("--cache", action="store_true", help="reuse cached LLM answers (no quota, latency not meaningful)")
     a = p.parse_args()
     data = load_jsonl(ROOT / "eval/datasets/e2e.jsonl")
     agent = OlistAgent(backend=DirectBackend(), router=a.router)

@@ -32,9 +32,36 @@ class Settings:
     tool_backend: str = os.getenv("TOOL_BACKEND", "direct")
     sql_row_limit: int = int(os.getenv("SQL_ROW_LIMIT", "200"))
     sql_timeout_s: float = float(os.getenv("SQL_TIMEOUT_S", "10"))
+    llm_cache_path: Path = _path("LLM_CACHE_PATH", "data/llm_cache.sqlite")
 
 
 settings = Settings()
+
+
+_CACHE_READY = False
+
+
+def enable_llm_cache() -> bool:
+    """Persist LLM answers in SQLite (exact prompt match).
+
+    Saves the free-tier quota and makes the demo instant for questions already asked.
+    Disabled with ``LLM_CACHE=0`` (the benchmarks disable it to measure real latency).
+    """
+    global _CACHE_READY
+    if os.getenv("LLM_CACHE", "1") == "0":
+        return False
+    if not _CACHE_READY:
+        import warnings
+
+        from langchain_community.cache import SQLiteCache
+
+        warnings.filterwarnings("ignore", message=".*allowed_objects.*")
+        from langchain_core.globals import set_llm_cache
+
+        settings.llm_cache_path.parent.mkdir(parents=True, exist_ok=True)
+        set_llm_cache(SQLiteCache(database_path=str(settings.llm_cache_path)))
+        _CACHE_READY = True
+    return True
 
 
 def get_llm(fast: bool = False, temperature: float = 0.0):
@@ -45,5 +72,6 @@ def get_llm(fast: bool = False, temperature: float = 0.0):
     """
     from langchain.chat_models import init_chat_model
 
+    enable_llm_cache()
     model = settings.llm_fast_model if fast else settings.llm_model
     return init_chat_model(model, model_provider=settings.llm_provider, temperature=temperature)

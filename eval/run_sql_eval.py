@@ -9,6 +9,7 @@ The agent's own SQL nodes are used (same prompt, schema and retry loop as in pro
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 from collections import defaultdict
@@ -16,6 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+if "--cache" not in sys.argv:  # measure real LLM calls (and latency) unless asked otherwise
+    os.environ["LLM_CACHE"] = "0"
 
 from olist_assistant.agent.graph import OlistAgent  # noqa: E402
 from olist_assistant.db.sql_tools import run_sql  # noqa: E402
@@ -39,6 +42,7 @@ def main():
                    help="re-execute the saved predicted SQL and recompute the metrics (no LLM call)")
     p.add_argument("--resume", action="store_true", help="only re-run questions that hit an API error")
     p.add_argument("--sleep", type=float, default=0.0, help="pause between questions (rate limits)")
+    p.add_argument("--cache", action="store_true", help="reuse cached LLM answers (no quota, latency not meaningful)")
     a = p.parse_args()
     data = load_jsonl(ROOT / "eval/datasets/text2sql.jsonl")[: a.limit]
 

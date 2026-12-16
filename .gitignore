@@ -10,3 +10,4 @@ eval/results/*.tmp
 .pytest_cache/
 .streamlit/secrets.toml
 data/models/
+data/llm_cache.sqlite
