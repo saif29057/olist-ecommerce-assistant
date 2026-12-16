@@ -48,7 +48,7 @@ def test_check_citations():
 def test_docs_route_end_to_end():
     llm = fake('{"route": "docs", "reason": "policy"}',
                "Vous avez 7 jours pour vous rétracter [POL-RET-001 §2].")
-    out = OlistAgent(llm=llm, backend=DirectBackend()).ask("Combien de jours pour me rétracter ?")
+    out = OlistAgent(llm=llm, backend=DirectBackend(), router="llm").ask("Combien de jours pour me rétracter ?")
     assert out["route"] == "docs"
     assert any(h["doc_id"] == "POL-RET-001" for h in out["policy_hits"])
     assert out["citations"][0]["citation"] == "POL-RET-001 §2"
@@ -60,7 +60,7 @@ def test_sql_route_retries_after_error():
                "```sql\nSELECT COUNT(*) FROM orderz\n```",
                "```sql\nSELECT COUNT(*) AS n FROM orders\n```",
                "Il y a 99 441 commandes.")
-    out = OlistAgent(llm=llm, backend=DirectBackend()).ask("Combien de commandes ?")
+    out = OlistAgent(llm=llm, backend=DirectBackend(), router="llm").ask("Combien de commandes ?")
     assert len(out["sql_attempts"]) == 1 and "no such table" in out["sql_attempts"][0]["error"]
     assert out["sql_result"]["rows"][0][0] == 99441
     assert [t["step"] for t in out["trace"]] == [
@@ -71,7 +71,7 @@ def test_sql_route_retries_after_error():
 def test_both_route_and_forced_route():
     llm = fake("```sql\nSELECT COUNT(*) FROM orders WHERE julianday(order_delivered_customer_date) - julianday(order_estimated_delivery_date) > 7\n```",
                "Réponse [POL-SHP-002 §5].")
-    out = OlistAgent(llm=llm, backend=DirectBackend()).ask(
+    out = OlistAgent(llm=llm, backend=DirectBackend(), router="llm").ask(
         "Combien de commandes ont droit au remboursement des frais de port pour retard ?", route="both")
     assert out["policy_hits"] and out["sql_result"]["rows"][0][0] > 0
 
@@ -88,7 +88,7 @@ def test_conversation_memory_and_followup_rewrite():
                "Quel est le délai pour retourner un produit défectueux ?",   # contextualize
                '{"route": "docs", "reason": "policy"}',
                "30 ou 90 jours [POL-RET-001 §3].")
-    agent = OlistAgent(llm=llm, backend=DirectBackend())
+    agent = OlistAgent(llm=llm, backend=DirectBackend(), router="llm")
     first = agent.ask("Combien de jours pour me rétracter ?", thread_id="t1")
     assert "standalone" not in [t["step"] for t in first["trace"]]
     second = agent.ask("Et si le produit est défectueux ?", thread_id="t1")
@@ -102,7 +102,7 @@ def test_conversation_memory_and_followup_rewrite():
 
 def test_stream_yields_each_node():
     llm = fake('{"route": "docs", "reason": "policy"}', "Réponse [POL-PAY-003 §2].")
-    agent = OlistAgent(llm=llm, backend=DirectBackend())
+    agent = OlistAgent(llm=llm, backend=DirectBackend(), router="llm")
     events = list(agent.stream("Combien de mensualités sans intérêts ?", thread_id="s1"))
     assert [n for n, _ in events] == ["contextualize", "router", "retrieve_docs", "synthesize", "__end__"]
     assert events[-1][1]["answer"].startswith("Réponse")
