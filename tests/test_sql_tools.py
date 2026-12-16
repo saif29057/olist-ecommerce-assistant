@@ -54,3 +54,15 @@ def test_explain_schema_lists_tables():
     txt = explain_schema()
     assert "order_items" in txt and "Relationships" in txt
     assert "Unknown table" in explain_schema("foo")
+
+
+def test_few_shot_examples_are_valid_sql_and_retrieved():
+    from olist_assistant.db.sql_examples import _index, format_examples, similar_examples
+
+    examples = _index()[0]
+    assert len(examples) >= 15
+    for e in examples:
+        assert validate_sql(e["sql"])
+    top = similar_examples("Combien de commandes ont été passées chaque année ?", k=2)
+    assert top[0]["question"].startswith("Combien de commandes ont été passées chaque année")
+    assert "```sql" in format_examples(top) and similar_examples("x", k=0) == []

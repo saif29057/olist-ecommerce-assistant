@@ -38,6 +38,8 @@ def main():
     p.add_argument("--model", help="override LLM_MODEL")
     p.add_argument("--mock", action="store_true")
     p.add_argument("--limit", type=int)
+    p.add_argument("--few-shot", type=int, default=0,
+                   help="number of dynamic few-shot examples (default 0 = zero-shot baseline)")
     p.add_argument("--rescore", action="store_true",
                    help="re-execute the saved predicted SQL and recompute the metrics (no LLM call)")
     p.add_argument("--resume", action="store_true", help="only re-run questions that hit an API error")
@@ -55,8 +57,9 @@ def main():
         model = a.model or settings.llm_model
         llm, label = init_chat_model(model, model_provider=settings.llm_provider, temperature=0), model
 
-    agent = OlistAgent(llm=llm, backend=DirectBackend())
-    name = "text2sql_mock" if a.mock else "text2sql_" + label.split("/")[-1]
+    agent = OlistAgent(llm=llm, backend=DirectBackend(), few_shot=a.few_shot)
+    name = "text2sql_mock" if a.mock else "text2sql_" + label.split("/")[-1] + (f"_fewshot{a.few_shot}" if a.few_shot else "")
+    label += f" + {a.few_shot}-shot" if a.few_shot else " (zero-shot)"
     previous = {}
     prev_path = ROOT / "eval" / "results" / f"{name}.json"
     if a.rescore:

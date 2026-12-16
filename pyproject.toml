@@ -12,6 +12,9 @@ authors = [{ name = "Saif" }, { name = "Yosri" }]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+olist_assistant = ["db/sql_examples.jsonl"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

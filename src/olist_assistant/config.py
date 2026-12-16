@@ -31,6 +31,7 @@ class Settings:
     reranker_model: str = os.getenv("RERANKER_MODEL", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
     router: str = os.getenv("ROUTER", "llm")
     tool_backend: str = os.getenv("TOOL_BACKEND", "direct")
+    sql_few_shot: int = int(os.getenv("SQL_FEW_SHOT", "3"))  # 0 disables dynamic few-shot examples
     sql_row_limit: int = int(os.getenv("SQL_ROW_LIMIT", "200"))
     sql_timeout_s: float = float(os.getenv("SQL_TIMEOUT_S", "10"))
     llm_cache_path: Path = _path("LLM_CACHE_PATH", "data/llm_cache.sqlite")

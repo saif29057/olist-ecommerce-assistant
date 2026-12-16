@@ -22,7 +22,7 @@ Rules:
 {schema}
 """
 
-SQL_USER = """{history}Question: {question}
+SQL_USER = """{examples}{history}Question: {question}
 {policy_context}{previous_error}"""
 
 ANSWER_SYSTEM = """You are the "E-commerce Data & Policy Assistant" of the Olist marketplace.

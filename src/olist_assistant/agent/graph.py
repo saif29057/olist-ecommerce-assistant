@@ -30,6 +30,7 @@ from langgraph.graph import END, START, StateGraph
 from olist_assistant.agent import prompts
 from olist_assistant.agent.router import route_question
 from olist_assistant.config import get_llm, settings
+from olist_assistant.db.sql_examples import format_examples, similar_examples
 from olist_assistant.tools import get_backend
 
 MAX_SQL_ATTEMPTS = 3
@@ -94,8 +95,10 @@ def _log(state: AgentState, step: str, t0: float, **info) -> list[dict]:
 class OlistAgent:
     """Builds and runs the LangGraph. ``llm`` / ``fast_llm`` can be injected (tests, eval)."""
 
-    def __init__(self, llm=None, fast_llm=None, backend=None, router: str | None = None, k_docs: int = 4):
+    def __init__(self, llm=None, fast_llm=None, backend=None, router: str | None = None, k_docs: int = 4,
+                 few_shot: int | None = None):
         self._llm = llm
+        self.few_shot = settings.sql_few_shot if few_shot is None else few_shot
         self._fast_llm = fast_llm
         self.backend = backend or get_backend()
         self.router = router or settings.router
@@ -163,14 +166,16 @@ class OlistAgent:
         if state.get("policy_hits"):
             policy_ctx = "\nRelevant business rules:\n" + "\n".join(
                 f"- [{h['citation']}] {h['text']}" for h in state["policy_hits"][:3])
+        examples = similar_examples(_q(state), k=self.few_shot)
         msgs = [
             SystemMessage(prompts.SQL_SYSTEM.format(schema=self.schema)),
             HumanMessage(prompts.SQL_USER.format(
-                history=_history_block(state), question=_q(state),
+                examples=format_examples(examples), history=_history_block(state), question=_q(state),
                 policy_context=policy_ctx, previous_error=prev)),
         ]
         sql = extract_sql(_text(self.llm.invoke(msgs)))
-        return {"sql": sql, "trace": _log(state, "generate_sql", t0, attempt=len(attempts) + 1, sql=sql)}
+        return {"sql": sql, "trace": _log(state, "generate_sql", t0, attempt=len(attempts) + 1, sql=sql,
+                                          few_shot=[e["question"] for e in examples])}
 
     def node_execute_sql(self, state: AgentState) -> AgentState:
         t0 = time.perf_counter()
