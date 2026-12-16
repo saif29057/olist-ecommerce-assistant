@@ -109,6 +109,9 @@ def render_details(msg: dict) -> None:
             st.dataframe(pd.DataFrame(msg["trace"]), use_container_width=True, hide_index=True)
 
 
+# Root-level chat input: Streamlit pins it to the bottom of the page.
+typed = st.chat_input("Posez votre question (données Olist ou politiques)…")
+
 tab_chat, tab_docs, tab_schema, tab_bench = st.tabs(["💬 Assistant", "📄 Politiques", "🗄️ Schéma", "📊 Benchmarks"])
 
 # --------------------------------------------------------------------------- chat
@@ -116,6 +119,12 @@ with tab_chat:
     st.session_state.setdefault("messages", [])
     if not st.session_state.messages:
         st.markdown("#### Posez une question sur les données Olist ou sur les politiques de la marketplace")
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Commandes (2016-2018)", "99 441")
+        k2.metric("Politiques indexées", "9")
+        k3.metric("Sections citables", "50")
+        k4.metric("Outils MCP", "3")
+        st.caption("Exemples :")
         cols = st.columns(len(EXAMPLES))
         for c, ex in zip(cols, EXAMPLES, strict=False):
             if c.button(ex, use_container_width=True):
@@ -128,7 +137,7 @@ with tab_chat:
             if m["role"] == "assistant":
                 render_details(m)
 
-    question = st.chat_input("Votre question…") or st.session_state.pop("pending", None)
+    question = typed or st.session_state.pop("pending", None)
     if question:
         st.session_state.messages.append({"role": "user", "content": question})
         with st.chat_message("user"):

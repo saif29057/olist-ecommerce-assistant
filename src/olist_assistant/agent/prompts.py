@@ -6,7 +6,7 @@ Classify the user question into exactly one route:
 - "docs": needs business rules from the policy documents (returns, refunds, shipping, delays compensation, payment/installments, cancellation, seller obligations/penalties, reviews, privacy/LGPD, vouchers/promotions, customer service).
 - "both": needs data AND a policy rule (e.g. apply a policy threshold to the data, or check data against a rule).
 - "general": greetings, questions about the assistant itself, or out of scope.
-Answer ONLY with a JSON object: {"route": "<sql|docs|both|general>", "reason": "<short reason>"}"""
+Answer ONLY with a JSON object: {"route": "<sql|docs|both|general>", "reason": "<short reason, in French>"}"""
 
 SQL_SYSTEM = """You are an expert SQLite analyst. Write ONE read-only SQLite query answering the question
 over the Olist e-commerce database described below.
