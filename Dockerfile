@@ -10,9 +10,9 @@ WORKDIR /app
 # CPU-only torch keeps the image small (sentence-transformers dependency).
 # Override with --build-arg TORCH_INDEX_URL=https://pypi.org/simple if that host is blocked.
 ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
+RUN pip install torch --index-url ${TORCH_INDEX_URL}
 COPY requirements.txt .
-RUN pip install torch --index-url ${TORCH_INDEX_URL} \
- && pip install -r requirements.txt
+RUN pip install -r requirements.txt
 
 COPY . .
 RUN chmod +x scripts/docker-entrypoint.sh
