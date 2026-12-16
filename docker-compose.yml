@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    image: olist-assistant
+    env_file: .env
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data            # database, embeddings cache, router model
+      - hf-cache:/root/.cache/huggingface
+
+  # MCP server over HTTP (streamable-http), e.g. for MCP Inspector or remote clients.
+  # Start it once the app has built the database: docker compose --profile mcp up
+  mcp:
+    image: olist-assistant
+    profiles: ["mcp"]
+    env_file: .env
+    command: ["python", "-m", "olist_assistant.mcp_server", "--transport", "streamable-http"]
+    environment:
+      - FASTMCP_HOST=0.0.0.0
+      - FASTMCP_PORT=8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - hf-cache:/root/.cache/huggingface
+
+volumes:
+  hf-cache:

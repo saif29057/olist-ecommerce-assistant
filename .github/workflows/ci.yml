@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      RETRIEVER: hybrid_lexical   # no embedding model download in CI
+      ROUTER: classifier          # no LLM call in CI
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies (CPU-only torch)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt ruff
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Cache Olist CSV files
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: olist-raw-v1
+
+      - name: Build the SQLite database
+        run: |
+          python scripts/download_data.py
+          PYTHONPATH=src python -m olist_assistant.db.loader --skip-geolocation
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Benchmarks without LLM (retrieval + routers)
+        run: |
+          python eval/run_retrieval_eval.py --retrievers bm25 tfidf hybrid_lexical
+          python eval/run_router_eval.py --routers keyword classifier
